@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--OG-->
+<title>ReplaceYourManager.com: your manager, but as an API</title>
+<meta name="description" content="Autonomous AI agents that schedule the meeting, cancel the meeting, and schedule a meeting about why the meeting was cancelled. A satire project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#2F5BFF;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;--bg:#F7F8FA;--amber:#F59E0B}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-0.02em}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.btn{display:inline-block;font:inherit;font-weight:600;font-size:16px;padding:15px 22px;border-radius:12px;text-decoration:none;border:0;cursor:pointer}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid #CBD5E1}
+.btn-dark{background:var(--ink);color:#fff}
+.section{padding:96px 0}
+.h2{font-size:clamp(32px,4vw,48px);margin:0 0 12px}
+.lead{font-size:18px;line-height:1.6;color:var(--muted);margin:0 0 40px;max-width:660px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+.mono{font-family:'JetBrains Mono',monospace}
+header nav a{color:#334155;text-decoration:none;font-weight:500}
+.chip{font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;border:1px solid #475569;background:transparent;color:#E2E8F0;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.quote{background:#FEF3C7;border-radius:16px;padding:24px;font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:500;line-height:1.35;color:#422006}
+.artifact{margin-top:16px;border-radius:14px;padding:18px;background:#fff;color:var(--ink)}
+.rag{display:inline-block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-radius:999px}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #475569;border-top-color:var(--amber);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:18px;background:#FDF6E3;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.stage .bg,.stage .bg svg{position:absolute;inset:0;width:100%;height:100%}
+.actors{position:absolute;inset:0;z-index:3}
+.actor{position:absolute;bottom:6%;width:13%;transform:translateX(-50%);transition:left .9s ease-in-out}
+.actor svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #17212e)}
+.actor .tag{margin:2px auto 0;width:max-content;max-width:100%;font:700 clamp(8px,1.1vw,12px) Inter,sans-serif;background:#111827;color:#fff;padding:2px 7px;border-radius:9px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.actor.enter{animation:walkin .9s ease-out both}
+.actor.talking svg{animation:bob .45s ease-in-out infinite alternate}
+.actor .mouth{transform-box:fill-box;transform-origin:center}
+.actor.talking .mouth{animation:talk .18s ease-in-out infinite alternate}
+.actor .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.actor:nth-child(2n) .eye{animation-delay:1.7s}
+.bubble{position:absolute;max-width:94%;min-width:0;width:min(52%, 520px);background:#fff;color:#111;border:3px solid #111;border-radius:22px;padding:10px 14px;font:700 clamp(12px,1.8vw,18px)/1.3 'Comic Neue','Comic Sans MS',Inter,sans-serif;z-index:5;animation:pop .25s ease-out both}
+.bubble .words{display:block;overflow-wrap:anywhere;min-width:0}.bubble .bubble-content{max-height:var(--bubble-content-max,none);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.bubble:after{content:"";position:absolute;bottom:-14px;left:var(--tail,30px);border:9px solid transparent;border-top:12px solid #111}
+.dialogue-zone{position:relative;box-sizing:border-box;min-height:96px;padding:12px 18px;margin:0 auto 16px;width:94%;border:3px solid #111;border-radius:24px;background:#fff;color:#111;overflow-wrap:anywhere;font:700 clamp(14px,1.8vw,19px)/1.35 "Comic Neue","Comic Sans MS",Inter,sans-serif;box-shadow:0 3px 0 #475569}.dialogue-zone:not([hidden]):after{content:"";position:absolute;bottom:-15px;left:clamp(18px,var(--speaker-x,50%),calc(100% - 24px));border:9px solid transparent;border-top:14px solid #111;border-bottom:0}#cinema.dialogue-active:not(.show-subtitles) .subtitle{display:none}.dialogue-zone[hidden]{display:none}.dialogue-zone .speaker{display:block;color:#334155;font-size:.8em;margin-bottom:3px}.dialogue-zone .act{display:block;font-size:.8em;font-weight:400;font-style:italic;color:#555}.actor.talking .tag{outline:2px solid #f59e0b;outline-offset:2px}.visual-prop{position:absolute;top:4%;right:5%;font-size:clamp(20px,5vw,54px);padding:6px;background:#fff;color:#111;border-radius:8px}.stage.dimmed .bg{filter:brightness(.28)}
+.bubble .act{display:block;font-weight:400;font-style:italic;color:#555;font-size:.8em;margin-bottom:2px}
+.title-card{position:absolute;inset:0;background:#0B0B0F;color:#F5F5F4;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s;z-index:8;font-family:'Courier Prime','Courier New',monospace;padding:20px}
+.title-card.show{opacity:1}
+.tc-scene{font-size:clamp(11px,1.4vw,14px);letter-spacing:.3em;color:#A8A29E;margin-bottom:10px}
+.tc-slug{font-size:clamp(18px,3vw,30px);font-weight:700}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6}
+.doc{background:#fff;color:#111;border-radius:10px;box-shadow:0 20px 40px rgba(0,0,0,.35);padding:clamp(12px,2.4vw,26px);width:min(70%,560px);font:clamp(11px,1.5vw,15px)/1.45 Inter,sans-serif;animation:drop .6s cubic-bezier(.2,1.4,.4,1) both;position:relative}
+.doc h4{margin:2px 0 8px;font:700 clamp(14px,2vw,19px) 'Space Grotesk',sans-serif}
+.doc ul{margin:0 0 8px;padding-left:18px}
+.stamp{position:absolute;right:6%;bottom:10%;border:4px solid #DC2626;color:#DC2626;font:800 clamp(14px,2.4vw,26px) 'Space Grotesk',sans-serif;padding:2px 12px;border-radius:8px;transform:rotate(-12deg) scale(3);opacity:0;animation:stamp .35s ease-in .9s forwards}
+.banner{background:#DC2626;color:#fff;font:800 clamp(22px,5vw,54px) 'Space Grotesk',sans-serif;padding:8px 28px;transform:rotate(-4deg);border:5px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:drop .7s cubic-bezier(.2,1.4,.4,1) both}
+.flame{transform-box:fill-box;transform-origin:bottom center;animation:flicker .3s ease-in-out infinite alternate}
+.alarm{animation:alarm .6s steps(2) infinite}
+.blink-led{animation:alarm 1.1s steps(2) infinite}
+.credits{position:absolute;inset:0;background:#0B0B0F;color:#E7E5E4;opacity:0;pointer-events:none;transition:opacity .8s;z-index:9;overflow:hidden;text-align:center;font-family:Inter,sans-serif}
+.credits.show{opacity:1}
+.credits .roll{position:absolute;left:0;right:0;top:0;transform:translateY(var(--from,600px))}
+.credits.show .roll{animation:roll 16s linear forwards}
+.credits .k{font-size:clamp(9px,1.2vw,12px);letter-spacing:.16em;text-transform:uppercase;color:#A8A29E}
+.credits .v{font-size:clamp(13px,1.9vw,19px);margin-bottom:16px}
+.subtitle{min-height:3.2em;margin-top:14px;text-align:center;font-size:17px;line-height:1.5;color:#F1F5F9}
+.subtitle b{color:#FCD34D}
+@keyframes walkin{from{opacity:0;margin-left:-40%}to{opacity:1;margin-left:0}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4%)}}
+@keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(3.2)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes drop{from{transform:translateY(-120%) rotate(-8deg);opacity:0}to{opacity:1}}
+@keyframes stamp{to{transform:rotate(-12deg) scale(1);opacity:1}}
+@keyframes flicker{from{transform:scaleY(.85) skewX(-3deg)}to{transform:scaleY(1.12) skewX(3deg)}}
+@keyframes alarm{50%{opacity:.15}}
+@keyframes roll{from{transform:translateY(var(--from,600px))}to{transform:translateY(var(--to,-600px))}}
+@media (prefers-reduced-motion:reduce){.actor.talking svg,.actor .eye,.flame,.alarm,.blink-led{animation:none}.actor.enter{animation:none}.credits.show .roll{animation:none;transform:none}}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.fall{position:absolute;top:-14%;animation:fall var(--d,4s) linear var(--delay,0s) infinite}
+.fall.cal{width:4.2%;aspect-ratio:1;background:#fff;border:2px solid #111;border-top:7px solid #DC2626;border-radius:4px}
+.fall.ticket{width:5.5%;aspect-ratio:1.5;background:#FDE68A;border:2px solid #92400E;border-radius:3px;background-image:repeating-linear-gradient(#FDE68A 0 6px,#B45309 6px 7px)}
+.fall.paper{width:4.5%;aspect-ratio:.75;background:#fff;border:1px solid #9CA3AF;background-image:repeating-linear-gradient(#fff 0 5px,#CBD5E1 5px 6px)}
+.fall.confetti{width:1.2%;aspect-ratio:.5;border-radius:2px}
+@keyframes fall{from{top:-14%;transform:rotate(0)}to{top:112%;transform:rotate(var(--rot,200deg))}}
+.backup-tag{position:absolute;top:10px;right:12px;max-width:70%;z-index:7;font:700 12px Inter,sans-serif;background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;padding:4px 10px;border-radius:999px;display:none}
+@media (prefers-reduced-motion:reduce){.fall{animation:none;display:none}}
+.lt-section{background:radial-gradient(ellipse 50% 40% at 50% 8%,#1E293B 0%,#0B1120 70%);color:#F8FAFC}
+.lt{display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,1fr);gap:28px;align-items:start}
+.lt-main{display:flex;flex-direction:column;align-items:center}
+.lt-ceo{display:flex;align-items:center;gap:16px;padding:10px 22px 10px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px dashed #475569}
+.lt-chair{width:64px;height:64px}
+.lt-kicker{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#94A3B8}
+.lt-ceo-name{font:700 20px 'Space Grotesk',sans-serif}.lt-ceo-sub{font-size:13px;color:#94A3B8}
+.lt-stem{width:2px;height:28px;background:#475569}
+.lt-managers{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;width:100%;margin-bottom:6px}
+.lt-av{background:none;border:0;padding:6px 2px 0;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:12px;transition:transform .15s}
+.lt-av svg{display:block;height:auto}
+.lt-managers .lt-av{width:calc(100%/12)}
+.lt-managers .lt-av svg{width:74%}
+.lt-av span{font-size:11px;font-weight:600;color:#CBD5E1;line-height:1.2;text-align:center;max-width:100%;min-height:2.4em}
+.lt-av:hover,.lt-av:focus-visible,.lt-av[aria-pressed="true"]{transform:translateY(-4px)}
+.lt-av[aria-pressed="true"] span{color:#FCD34D}
+.lt-beam{width:100%;height:30px;border-radius:6px;background:repeating-linear-gradient(90deg,#92400E 0 60px,#A16207 60px 62px);box-shadow:0 6px 0 #78350F;display:flex;align-items:center;justify-content:center;margin-top:-4px;position:relative;z-index:1}
+.lt-beam span{font:800 12px Inter,sans-serif;letter-spacing:.2em;color:#FEF3C7}
+.lt-workers{display:flex;justify-content:center;gap:clamp(16px,6vw,80px);margin-top:-1px;width:100%}
+.lt-workers .lt-av{padding-top:0}
+.lt-workers .lt-av{width:clamp(60px,9%,96px)}
+.lt-workers .lt-av svg{width:100%}
+.lt-workers .lt-av:hover{transform:none}
+.lt-caption{margin-top:10px;font-size:14px;color:#86EFAC;font-weight:600;text-align:center}
+.lt-cloud{border:2px dashed #475569;border-radius:40px;padding:22px 18px;background:rgba(255,255,255,.03);position:relative}
+.lt-cloud:before{content:"";position:absolute;left:-30px;top:50%;width:28px;border-top:2px dashed #475569}
+.lt-cloud-title{font-size:13px;font-weight:700;color:#F9A8D4;margin-bottom:10px;text-align:center}
+.lt-advisors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lt-advisors .lt-av svg{width:70%}
+.lt-detail{margin-top:28px;min-height:124px;display:flex;flex-wrap:wrap;gap:16px 20px;align-items:center;background:#111827;border:1px solid #1F2937;border-radius:20px;padding:18px 22px}
+.lt-detail svg{width:64px;flex:none}
+.lt-detail h3{margin:0 0 4px;font-size:22px}
+.lt-detail p{margin:0;color:#CBD5E1;line-height:1.5}
+.lt-role{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.sweat{animation:drip 1.6s ease-in infinite}
+@keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
+@media (max-width:900px){.lt{grid-template-columns:1fr}.lt-cloud:before{display:none}.lt-managers .lt-av{width:25%}.lt-managers .lt-av svg{width:56%}}
+@media (prefers-reduced-motion:reduce){.sweat{animation:none}}
+.bts-section{background:#FFFBEB;border-top:1px solid #FDE68A}
+.bts-kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#92400E;background:#FEF3C7;padding:6px 12px;border-radius:999px;margin-bottom:14px}
+.bts{display:grid;grid-template-columns:1fr 34px 1fr 34px 1.6fr 34px 1fr;align-items:stretch;gap:0;margin-top:12px}
+.bts-step{background:#fff;border:1px solid #FDE68A;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;opacity:.35;transition:opacity .4s,box-shadow .4s}
+.bts-step.on{opacity:1;box-shadow:0 14px 30px -18px rgba(146,64,14,.45)}
+.bts-num{width:30px;height:30px;border-radius:50%;background:#0F172A;color:#FCD34D;display:flex;align-items:center;justify-content:center;font-weight:800}
+.bts-title{font:700 18px 'Space Grotesk',sans-serif}
+.bts-bubble{background:#F1F5F9;border-radius:14px 14px 14px 4px;padding:12px;font-size:14px;min-height:64px;line-height:1.45}
+.bts-caret{display:inline-block;width:2px;height:1em;background:#0F172A;vertical-align:-2px;margin-left:1px;animation:blinkc 1s steps(2) infinite}
+@keyframes blinkc{50%{opacity:0}}
+.bts-cast{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.bts-cast div{transform:scale(0);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.bts-cast div.pop{transform:scale(1)}
+.bts-cast svg{width:100%;max-width:46px;display:block;margin:0 auto}
+.bts-note{font-size:12px;color:#78716C}
+.bts-arrow{align-self:center;height:3px;margin:0 4px;background:repeating-linear-gradient(90deg,#F59E0B 0 8px,transparent 8px 14px);background-size:28px 3px;animation:flow 1s linear infinite;opacity:.35;transition:opacity .4s}
+.bts-arrow.on{opacity:1}
+@keyframes flow{to{background-position:28px 0}}
+.bts-room{background:#0F172A;border-color:#0F172A;color:#F8FAFC}
+.bts-room .bts-num{background:#FCD34D;color:#0F172A}
+.bts-ai{display:flex;gap:12px;align-items:center}
+.bts-ai svg{width:56px;flex:none}
+.bts-room.on .bts-eye{animation:think 1.2s ease-in-out infinite}
+@keyframes think{50%{transform:translateY(-2px)}}
+.bts-eye{transform-box:fill-box}
+.bts-stickies{display:flex;flex-wrap:wrap;gap:6px}
+.bts-stickies span{font:700 11px 'Comic Neue','Comic Sans MS',sans-serif;background:#FEF08A;color:#713F12;padding:4px 7px;border-radius:3px;transform:rotate(-2deg)}
+.bts-stickies span:nth-child(2n){transform:rotate(2deg);background:#FBCFE8;color:#831843}
+.bts-scenes{display:flex;flex-direction:column;gap:6px}
+.bts-scenes div{position:relative;font-size:13px;color:#CBD5E1;background:#1E293B;border-radius:8px;padding:6px 10px;overflow:hidden}
+.bts-scenes b{color:#FCD34D;margin-right:6px}
+.bts-scenes i{position:absolute;left:0;bottom:0;height:3px;width:0;background:#FCD34D;transition:width 1s linear}
+.bts-scenes div.done i{width:100%}
+.bts-scenes div.done:after{content:"✓";position:absolute;right:10px;color:#4ADE80;font-weight:800}
+.bts-loop{font-size:12px;color:#FCD34D;text-align:center}
+.bts-screen{background:#FDF6E3;border:6px solid #0F172A;border-radius:12px;aspect-ratio:16/10;padding:10px;display:flex;flex-direction:column;gap:6px;justify-content:center}
+.bts-line{font:700 12px 'Comic Neue','Comic Sans MS',sans-serif;background:#fff;border:2px solid #111;border-radius:12px;padding:4px 8px;align-self:flex-start;transform:scale(0);transition:transform .3s}
+.bts-line.l2{align-self:flex-end}.bts-line.l3{align-self:center;background:#DC2626;color:#fff;border-color:#fff;border-radius:4px}
+.bts-line.pop{transform:scale(1)}
+.bts-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.bts-facts div{background:#fff;border:1px solid #FDE68A;border-radius:14px;padding:16px}
+.bts-facts b{display:block;font:700 32px 'Space Grotesk',sans-serif;color:#0F172A}
+.bts-facts span{font-size:14px;color:#57534E}
+.bts-fine{font-size:13px;color:#78716C;margin:16px 0 0}
+@media (max-width:980px){.bts{grid-template-columns:1fr}.bts-arrow{width:3px;height:26px;margin:4px auto;background:repeating-linear-gradient(180deg,#F59E0B 0 8px,transparent 8px 14px);background-size:3px 28px;animation:flowv 1s linear infinite}.bts-facts{grid-template-columns:repeat(2,1fr)}}
+@keyframes flowv{to{background-position:0 28px}}
+@media (prefers-reduced-motion:reduce){.bts-arrow,.bts-caret,.bts-room.on .bts-eye{animation:none}}
+
+/* ---- the 45-min demo (pre-written parody, zero AI calls) ---- */
+.d45{border:0;padding:0;background:transparent;width:min(1040px,96vw);max-width:none;max-height:96vh;overflow:visible}
+.d45::backdrop{background:rgba(15,23,42,.82)}
+.d45-frame{background:#0F172A;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.d45-top{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#CBD5E1;font:600 13px/1 Inter,sans-serif}
+.d45-rec{color:#F87171;animation:blinkc 1.2s steps(1) infinite}
+.d45-file{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:'JetBrains Mono',monospace;font-weight:400}
+.d45-x{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:2px 6px}
+.d45-stage{position:relative;aspect-ratio:16/9;background:linear-gradient(#FFF8E6 0 72%,#E7D9BF 72%);display:grid;grid-template-columns:34% 1fr;align-items:end;gap:2%;padding:3% 3% 0;overflow:hidden}
+.d45-clock{position:absolute;top:3%;right:3%;font:700 clamp(12px,1.6vw,16px) 'JetBrains Mono',monospace;background:#111;color:#F87171;padding:4px 9px;border-radius:6px;transition:color .3s}
+.d45-clock.late{color:#FCD34D}
+.d45-actor{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.d45-fig{width:62%;max-width:170px}
+.d45-fig svg{display:block;width:100%}
+.d45-name{font:700 clamp(10px,1.2vw,13px) Inter,sans-serif;color:#475569;margin:2px 0 6px;text-align:center}
+.d45-bubble{position:relative;align-self:stretch;background:#fff;border:3px solid #111;border-radius:20px;padding:9px 13px;margin-bottom:10px;font:700 clamp(11px,1.65vw,18px)/1.3 'Comic Neue','Comic Sans MS',Inter,sans-serif;min-height:2.6em;visibility:hidden}
+.d45-bubble.on{visibility:visible;animation:pop .25s ease-out both}
+.d45-bubble::after{content:'';position:absolute;bottom:-14px;left:46%;border:12px solid transparent;border-top-color:#111;border-bottom:0}
+.d45-board{align-self:center;height:86%;display:flex;flex-direction:column;justify-content:center;gap:10px;font:500 clamp(10px,1.4vw,15px)/1.4 Inter,sans-serif;color:#0F172A;min-width:0}
+.d45-card{background:#fff;border:2px solid #CBD5E1;border-radius:12px;padding:12px 14px;box-shadow:0 10px 24px -14px rgba(15,23,42,.4);animation:pop .3s ease-out both;position:relative}
+.d45-prompt{font-family:'JetBrains Mono',monospace;background:#F1F5F9}
+.d45-prompt::before{content:'> ';color:#2F5BFF;font-weight:700}
+.d45-ai{display:flex;gap:10px;align-items:center}
+.d45-ai svg{width:clamp(30px,4vw,44px);flex:none}
+.d45-dots::after{content:'';animation:d45dots 1s steps(4) infinite}
+@keyframes d45dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+.d45-doc{display:flex;gap:16px;align-items:center}
+.d45-stack{position:relative;width:clamp(60px,9vw,96px);aspect-ratio:3/4;flex:none}
+.d45-stack i{position:absolute;inset:0;background:#fff;border:2px solid #94A3B8;border-radius:4px}
+.d45-stack i:nth-child(1){transform:translate(8px,-8px)}.d45-stack i:nth-child(2){transform:translate(4px,-4px)}
+.d45-stack i:nth-child(3){background:repeating-linear-gradient(#fff 0 9px,#CBD5E1 9px 11px);background-clip:content-box;padding:14% 12%}
+.d45-big{font:700 clamp(20px,3.4vw,38px)/1 'Space Grotesk',sans-serif}
+.d45-tag{display:inline-block;font:700 clamp(9px,1.1vw,12px) Inter,sans-serif;padding:3px 8px;border-radius:999px;background:#DCFCE7;color:#166534;margin:2px 4px 2px 0}
+.d45-tag.red{background:#FEE2E2;color:#991B1B}
+.d45-stamp{position:absolute;right:10px;top:50%;transform:translateY(-50%) rotate(-12deg);border:3px solid #DC2626;color:#DC2626;font:800 clamp(10px,1.4vw,15px)/1.1 'Space Grotesk',sans-serif;padding:5px 9px;border-radius:6px;text-align:center;background:rgba(255,255,255,.85);animation:d45stamp .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes d45stamp{from{transform:translateY(-50%) rotate(-12deg) scale(2.4);opacity:0}}
+.d45-mail b{display:inline-block;width:4.2em;color:#64748B;font-weight:600}
+.d45-page{font-family:'Courier Prime',monospace;background:#fff;border:2px solid #CBD5E1;border-radius:6px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;animation:pop .3s ease-out both}
+.d45-page small{font-family:Inter,sans-serif;color:#64748B;font-weight:600}
+.d45-hl{opacity:0;transition:opacity .3s}
+.d45-hl.on{opacity:1}
+.d45-hl mark{background:#FDE68A;padding:0 3px}
+.d45-hl em{font-family:'Comic Neue','Comic Sans MS',sans-serif;font-weight:700;color:#DC2626;font-style:normal;margin-left:6px}
+.d45-loop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.d45-arrow{color:#94A3B8;font-weight:700}
+.d45-meter{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center}
+.d45-meter .track{height:16px;background:#E2E8F0;border-radius:999px;overflow:hidden}
+.d45-meter .track div{height:100%;width:0;border-radius:999px;transition:width 1.4s ease-out}
+.d45-end{background:#0F172A;color:#F8FAFC;border-color:#0F172A;text-align:center;padding:18px}
+.d45-end h3{font:700 clamp(15px,2.4vw,26px)/1.2 'Space Grotesk',sans-serif;margin:0 0 8px}
+.d45-end p{margin:0 0 12px;color:#CBD5E1}
+.d45-end .btn{padding:9px 16px;font-size:14px;margin:4px}
+.d45-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;color:#E2E8F0;font:600 13px Inter,sans-serif;flex-wrap:wrap}
+.d45-btn{background:#1E293B;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px;font:600 13px Inter,sans-serif;cursor:pointer}
+.d45-skip{background:#F59E0B;color:#111;border-color:#F59E0B}
+.d45-time{font-family:'JetBrains Mono',monospace;min-width:8.5em}
+.d45-prog{flex:1 1 120px;height:6px;background:#334155;border-radius:999px;overflow:hidden}
+.d45-prog div{height:100%;width:0;background:#F87171;transition:width .25s linear}
+@media (max-width:640px){
+  .d45-stage{aspect-ratio:auto;height:min(78vh,620px);grid-template-columns:1fr;grid-template-rows:1fr auto;padding:12px 12px 0;background:linear-gradient(#FFF8E6 0 82%,#E7D9BF 82%)}
+  .d45-board{order:-1;height:auto;justify-content:flex-start;padding-top:28px}
+  .d45-actor{flex-direction:row;align-items:flex-end;gap:8px;height:auto}
+  .d45-fig{width:72px;flex:none}.d45-name{display:none}
+  .d45-bubble{align-self:auto;flex:1;margin-bottom:40px}
+  .d45-bubble::after{left:auto;right:-14px;bottom:12px;border:10px solid transparent;border-left-color:#111;border-right:0}
+}
+@media (prefers-reduced-motion:reduce){.d45 *{animation:none!important;transition:none!important}}
+
+.honest-kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1E3A8A;background:#DBEAFE;padding:6px 12px;border-radius:999px}
+.honest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:32px}
+.honest-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+.honest-card h3{margin:10px 0 8px;font-size:20px}
+.honest-card p{margin:0;color:var(--muted);line-height:1.6}
+.honest-ico{font-size:30px}
+.actors{transition:transform .7s ease}
+.actors.beat{transform:scale(1.05)}
+.actors.beat .actor{animation:none}
+
+/* V2.5.1: production format, progressive disclosure, and shared legal navigation. */
+#film-form .production-options{display:grid;gap:4px;margin:0 0 20px;padding:0;border:0;min-width:0}
+#film-form .production-options legend{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:10px}
+.format-option{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid transparent;border-radius:10px;cursor:pointer;line-height:1.45}
+.format-option:hover{background:#202735}.format-option:has(input:checked){border-color:#a87525;background:#29251f}
+.format-option:focus-within{outline:2px solid var(--amber);outline-offset:2px}
+.format-option input{accent-color:var(--amber);width:18px;height:18px;flex:none;margin:0}
+.format-copy{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0}.format-copy strong{font-size:16px;color:#f8fafc}.format-copy small{font-size:13px;color:#cbd5e1}
+#character-picker{margin:0 0 20px;border:1px solid #374151;border-radius:10px;padding:12px}#character-picker summary{cursor:pointer;color:#e2e8f0;font-size:14px;font-weight:600;overflow-wrap:anywhere}#character-picker #agent-chips{margin-top:12px}#character-selection{color:#cbd5e1;font-weight:400}#character-picker p{font-size:13px;color:#cbd5e1;margin:10px 0 0}
+#film-form .question-block{display:grid;gap:10px;border-top:1px solid #374151;padding-top:18px}#film-form #question,#film-form #roll{width:100%;min-width:0}#film-form #roll:disabled{opacity:.65;cursor:wait}
+#film-form .funding-note{text-align:center;color:#cbd5e1;font-size:13px;margin:12px 0 0}#film-form .legal-note{text-align:center;font-size:12px;line-height:1.6;color:#cbd5e1;margin:12px 0 0}#film-form .legal-note a{color:#fcd34d}
+.rym-footer{background:#14171e;color:#e2e8f0;border-top:1px solid #363c48;text-align:center;padding:36px 0}.rym-footer a{color:#fbbf24}.rym-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;margin:20px 0}.rym-footer .fine{color:#cbd5e1;font-size:13px;line-height:1.65;max-width:760px;margin:12px auto}.rym-footer .footer-brand{font-size:22px;font-weight:700;margin:0}.rym-footer .footer-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:16px 36px;margin:24px auto}.rym-footer .footer-stats strong{display:block;color:#fbbf24;font-size:22px}.rym-footer .footer-stats span{font-size:12px;color:#cbd5e1}
+@media(max-width:560px){#film-form{padding:16px!important}.format-copy{display:grid;gap:2px}.format-option{padding:9px 6px}.format-copy strong{font-size:15px}}
+</style>
+</head>
+<body>
+
+<header class="wrap" style="padding-top:20px;padding-bottom:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+  <a href="#top" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">
+    <span style="width:34px;height:34px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
+    </span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px">ReplaceYourManager<span style="color:var(--accent)">.com</span></span>
+  </a>
+  <nav style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;font-size:15px">
+    <a href="#agents">Agents</a><a href="#demo">The Movie</a><a href="#how">How it works</a>
+    <a href="#honest">FAQ</a><a href="#pricing">Pricing</a><a href="#github">GitHub</a>
+    <a href="#demo" class="btn btn-dark" style="padding:11px 18px;color:#fff">Book a sync</a>
+  </nav>
+</header>
+
+<main>
+<section id="top" class="wrap" style="padding-top:64px;padding-bottom:80px;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+  <div style="flex:1 1 520px;min-width:0">
+    <span style="display:inline-block;font-size:13px;font-weight:600;color:#92400E;background:#FEF3C7;padding:6px 12px;border-radius:999px">New: now with 40% more synergy</span>
+    <h1 style="font-size:clamp(44px,6vw,76px);line-height:1.02;margin:20px 0">Your manager,<br>but as an API.</h1>
+    <p style="font-size:20px;line-height:1.55;color:var(--muted);margin:0 0 32px;max-width:560px">Autonomous AI agents that schedule the meeting, cancel the meeting, and schedule a meeting about why the meeting was cancelled. Fully aligned. Zero bandwidth.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <a href="#demo" class="btn btn-primary">Replace my manager</a>
+      <a href="#demo" id="open-45" class="btn btn-ghost">&#9654; Watch the 45-min demo (could've been an email)</a>
+    </div>
+    <p style="font-size:13px;color:#64748B;margin:20px 0 0">No credit card required. Several approvals required.</p>
+  </div>
+  <div class="card" style="flex:1 1 420px;min-width:0;border-radius:20px;box-shadow:0 24px 48px -24px rgba(15,23,42,.25)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <span style="font-weight:600;font-size:15px">#team-delivery</span>
+      <span style="font-size:12px;color:#166534;background:#DCFCE7;padding:4px 10px;border-radius:999px">ManagerGPT online</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.5">
+      <div style="align-self:flex-end;background:#F1F5F9;padding:12px 14px;border-radius:14px 14px 4px 14px;max-width:80%">Prod is down. The database is on fire.</div>
+      <div style="background:#EEF2FF;padding:12px 14px;border-radius:14px 14px 14px 4px;max-width:85%">Great flag! Fire isn't a status though. Can you put it in RAG format and send it before EOD?</div>
+      <div style="align-self:flex-end;background:#F1F5F9;padding:12px 14px;border-radius:14px 14px 4px 14px;max-width:80%">It's red. Everything is red.</div>
+      <div style="background:#EEF2FF;padding:12px 14px;border-radius:14px 14px 14px 4px;max-width:85%">Let's take this offline. I've booked a 60-min sync for next Thursday. Agenda: TBD.</div>
+    </div>
+  </div>
+</section>
+
+<section style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff">
+  <div class="wrap" style="padding-top:28px;padding-bottom:28px;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:center;color:#64748B;font-weight:600;font-size:17px">
+    <span style="font-size:13px;font-weight:500">Trusted by fictional companies with too many meetings:</span>
+    <span>Synergex</span><span>Alignly</span><span>Circlebackr</span><span>Q4 Holdings</span><span>Paradigm Shift Ltd.</span>
+  </div>
+</section>
+
+<section id="agents" class="lt-section">
+  <div class="wrap section">
+    <h2 class="h2">Meet your new leadership team</h2>
+    <p class="lead" style="color:#CBD5E1">Twelve managers. Four people holding them up. A cloud of experts for when nobody knows. Hover or tap anyone to meet them, then cast a manager in your film.</p>
+    <div class="lt">
+      <div class="lt-main">
+        <div class="lt-ceo">
+          <svg viewBox="0 0 120 120" aria-hidden="true" class="lt-chair"><ellipse cx="60" cy="112" rx="44" ry="6" fill="rgba(0,0,0,.35)"/><rect x="28" y="10" width="64" height="62" rx="14" fill="#1F2937" stroke="#334155" stroke-width="3"/><rect x="22" y="66" width="76" height="16" rx="8" fill="#111827"/><rect x="56" y="82" width="8" height="18" fill="#475569"/><path d="M34 106 L60 98 L86 106" stroke="#475569" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+          <div><div class="lt-kicker">Chief Executive Officer</div><div class="lt-ceo-name">Position vacant</div><div class="lt-ceo-sub">since the last reorg</div></div>
+        </div>
+        <div class="lt-stem"></div>
+        <div class="lt-managers" id="lt-managers" role="list" aria-label="Management"></div>
+        <div class="lt-beam"><span>MANAGEMENT · <b id="lt-count-m">12</b></span></div>
+        <div class="lt-workers" id="lt-workers" role="list" aria-label="The people who do the work"></div>
+        <div class="lt-caption" id="lt-caption">The people who do the work</div>
+      </div>
+      <aside class="lt-cloud" aria-label="Outside experts">
+        <div class="lt-cloud-title">Dotted line ┄┄ consulted when nobody knows</div>
+        <div class="lt-advisors" id="lt-advisors" role="list"></div>
+      </aside>
+    </div>
+    <div class="lt-detail" id="lt-detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="demo" style="background:#07090F;color:#F8FAFC">
+  <div class="wrap section">
+    <div style="text-align:center;max-width:760px;margin:0 auto 40px">
+      <span style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FCD34D;border:1px solid #FCD34D;padding:6px 12px;border-radius:4px">Now showing</span>
+      <h2 class="h2" style="font-size:clamp(38px,5vw,60px);margin:18px 0 12px">ManagerGPT: The Movie</h2>
+      <p style="font-size:18px;line-height:1.6;color:#CBD5E1;margin:0">Ask your manager one question. Watch a perfectly reasonable organisation make a perfectly unreasonable decision. Based on a true story (all of them).</p>
+    </div>
+    <div id="shared-intro" style="display:none;max-width:900px;margin:0 auto 24px;text-align:center;background:#111827;border:1px solid #1F2937;border-radius:20px;padding:28px">
+      <div style="font-size:14px;color:#94A3B8;margin-bottom:6px">Someone asked their manager:</div>
+      <div id="shared-question" style="font-size:clamp(20px,2.6vw,28px);font-weight:700;margin-bottom:18px"></div>
+      <div id="shared-stats" style="font-size:14px;color:#FCD34D;margin:-8px 0 16px"></div>
+      <button type="button" id="play-shared" class="btn" style="background:var(--amber);color:var(--ink)">Play the film</button>
+      <div style="font-size:13px;color:#94A3B8;margin-top:12px">Then ask yours below.</div>
+    </div>
+    <form id="film-form" style="max-width:900px;margin:0 auto;background:#111827;border:1px solid #1F2937;border-radius:20px;padding:24px">
+      <fieldset style="border:0;margin:0 0 16px;padding:0">
+        <legend style="font-size:14px;font-weight:600;margin-bottom:10px;color:#E2E8F0">Where do you work?</legend>
+        <div id="workplace-chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      </fieldset>
+      <details id="character-picker">
+        <summary>Preferred character: <span id="character-selection">Auto · relevant manager</span></summary>
+        <p>The request determines who handles it. Choose a favourite if you like.</p>
+        <div id="agent-chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      </details>
+      <fieldset class="production-options" id="production-format">
+        <legend>Production format</legend>
+        <label class="format-option"><input type="radio" name="production-format" value="auto" checked><span class="format-copy"><strong>Auto — Let management decide</strong><small>Probably the only decision they’ll make today.</small></span></label>
+        <label class="format-option"><input type="radio" name="production-format" value="quick"><span class="format-copy"><strong>Quick Roast</strong><small>One joke. No steering committee.</small></span></label>
+        <label class="format-option"><input type="radio" name="production-format" value="sketch"><span class="format-copy"><strong>Comedy Sketch</strong><small>A small problem with sufficient room to grow.</small></span></label>
+        <label class="format-option"><input type="radio" name="production-format" value="sitcom"><span class="format-copy"><strong>Corporate Sitcom</strong><small>Full enterprise-grade dysfunction.</small></span></label>
+      </fieldset>
+      <div id="turnstile-box" style="margin-bottom:12px;display:none"></div>
+      <div class="question-block">
+        <label for="question" style="font-size:14px;font-weight:600;color:#E2E8F0">Your question</label>
+        <input id="question" maxlength="500" required autocomplete="off" placeholder="e.g. Can we get budget to fix the backups?" style="font:inherit;font-size:16px;padding:14px 16px;border-radius:12px;border:1px solid #374151;background:#07090F;color:#F8FAFC">
+        <button type="submit" id="roll" class="btn" style="background:var(--amber);color:var(--ink)">Escalate creatively</button>
+      </div>
+      <p class="funding-note">Self-funded. One human. No management overhead.</p>
+      <p class="legal-note">AI-generated fiction. Do not enter personal, sensitive or confidential information. By generating, you agree to the <a href="/terms">Terms of Use</a>. Read our <a href="/privacy">Privacy Policy</a>.</p><p id="form-note" role="status" style="margin:12px 0 0;font-size:14px;color:#FCD34D;display:none"></p>
+    </form>
+
+    <div id="cinema" style="display:none;max-width:900px;margin:32px auto 0">
+      <div id="dialogue-zone" class="dialogue-zone" hidden></div>
+      <div class="stage" id="stage">
+        <div class="bg" id="bg" aria-hidden="true"></div>
+        <div class="fx" id="fx" aria-hidden="true"></div>
+        <div class="actors" id="actors"></div>
+        <div class="backup-tag" id="backup-tag">Backup script: the AI writers didn't answer</div>
+        <div class="title-card" id="title-card"><div><div class="tc-scene" id="tc-scene"></div><div class="tc-slug" id="tc-slug"></div></div></div>
+        <div class="overlay" id="overlay"></div>
+        <div class="credits" id="credits" aria-hidden="true"><div class="roll" id="roll-text"></div></div>
+      </div>
+      <div id="subtitle" class="subtitle" aria-live="polite"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px">
+        <button type="button" id="sound" class="chip" aria-pressed="false">Sound: off</button>
+        <button type="button" id="captions" class="chip" aria-pressed="false">Subtitles: off</button>
+        <button type="button" id="faster" class="chip" aria-pressed="false">Speed: 1×</button>
+      </div>
+      <div id="after" style="display:none;margin-top:24px"></div>
+      <details id="script-box" style="margin-top:20px;color:#CBD5E1">
+        <summary style="cursor:pointer;font-weight:600">Read the script</summary>
+        <div id="script" style="font-family:'Courier Prime','Courier New',monospace;font-size:15px;line-height:1.55;margin-top:12px"></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" style="background:#07090F;color:#F8FAFC;display:none">
+  <div class="wrap" style="padding-bottom:96px">
+    <h2 class="h2" style="text-align:center">Audience favourites</h2>
+    <p style="text-align:center;color:#CBD5E1;font-size:17px;margin:0 0 24px">Films other people asked for. Free to watch, no manager required. Vote with 😂.</p>
+    <div id="gallery-tabs" role="tablist" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px"></div>
+    <div id="gallery-grid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))"></div>
+  </div>
+</section>
+
+<section id="how" class="bts-section">
+  <div class="wrap section">
+    <span class="bts-kicker">Behind the scenes</span>
+    <h2 class="h2">An AI writers' room roasts your question</h2>
+    <p class="lead">No line in your film is pre-written. AI writers play every character and write the film one scene at a time, live, from your question.</p>
+    <div class="bts" id="bts" aria-hidden="true">
+      <div class="bts-step" data-step="1">
+        <div class="bts-num">1</div><div class="bts-title">You ask one question</div>
+        <div class="bts-bubble"><span id="bts-q"></span><i class="bts-caret"></i></div>
+      </div>
+      <div class="bts-arrow"></div>
+      <div class="bts-step" data-step="2">
+        <div class="bts-num">2</div><div class="bts-title">A cast is picked</div>
+        <div class="bts-cast" id="bts-cast"></div>
+        <div class="bts-note">your manager · 3 colleagues · 2 "experts"</div>
+      </div>
+      <div class="bts-arrow"></div>
+      <div class="bts-step bts-room" data-step="3">
+        <div class="bts-num">3</div><div class="bts-title">The AI writers' room</div>
+        <div class="bts-ai"><svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="10" fill="#1E293B" stroke="#FCD34D" stroke-width="3"/><circle class="bts-eye" cx="25" cy="31" r="4" fill="#FCD34D"/><circle class="bts-eye" cx="39" cy="31" r="4" fill="#FCD34D"/><rect x="24" y="40" width="16" height="3" rx="1.5" fill="#FCD34D"/><line x1="32" y1="6" x2="32" y2="14" stroke="#FCD34D" stroke-width="3"/><circle cx="32" cy="5" r="3" fill="#F97316"/></svg>
+          <div class="bts-stickies"><span>the straight man</span><span>callbacks</span><span>end on a laugh</span><span>no real people</span></div></div>
+        <div class="bts-scenes" id="bts-scenes">
+          <div><b>Scene 1</b> the ask<i></i></div><div><b>Scene 2</b> the meeting<i></i></div><div><b>Scene 3</b> the minutes<i></i></div><div><b>Scene 4</b> the "experts"<i></i></div><div><b>Scene 5</b> the chaos<i></i></div>
+        </div>
+        <div class="bts-loop">↺ every scene reads the story so far</div>
+      </div>
+      <div class="bts-arrow"></div>
+      <div class="bts-step" data-step="4">
+        <div class="bts-num">4</div><div class="bts-title">You watch the film</div>
+        <div class="bts-screen" id="bts-screen"><div class="bts-line l1">Let's take this offline.</div><div class="bts-line l2">I've booked a pre-sync.</div><div class="bts-line l3">REORG!</div></div>
+      </div>
+    </div>
+    <div class="bts-facts">
+      <div><b>5</b><span>AI calls per film, one per scene</span></div>
+      <div><b>0</b><span>pre-written jokes in your film</span></div>
+      <div><b id="bts-chars">24</b><span>characters with their own obsessions</span></div>
+      <div><b>~1 min</b><span>from question to credits</span></div>
+    </div>
+    <p class="bts-fine">If the AI writers are down, a backup script steps in, and the film tells you so. Every character is a small YAML file you can read on GitHub.</p>
+  </div>
+</section>
+
+<section id="honest" class="wrap section">
+  <span class="honest-kicker">The small print, but readable</span>
+  <h2 class="h2" style="margin:14px 0 10px">Before you forward this to HR</h2>
+  <p class="lead" style="max-width:720px">Three things we would like to be clear about, without a 45-minute meeting.</p>
+  <div class="honest-grid">
+    <div class="honest-card"><div class="honest-ico" aria-hidden="true">&#127916;</div>
+      <h3>Nobody gets fired</h3>
+      <p>"Replace your manager" means replacing the 45-minute call with a one-minute cartoon. You bring what your manager said, and the AI turns it into a short film. The manager keeps the job, the calendar and the parking spot.</p></div>
+    <div class="honest-card"><div class="honest-ico" aria-hidden="true">&#129302;</div>
+      <h3>AI is not the villain</h3>
+      <p>Every joke in your film is written by AI, and we think that is great. The joke is never the tool. It is the 84 pages that got forwarded without anyone reading them. Use AI, then read what it wrote. That is the whole lesson.</p></div>
+    <div class="honest-card"><div class="honest-ico" aria-hidden="true">&#129309;</div>
+      <h3>Good managers exist</h3>
+      <p>Most managers are decent people stuck in too many meetings. The characters here are fictional types, not real people. If one of them sounds familiar, it is because the behaviour is very, very common.</p></div>
+  </div>
+</section>
+
+<section id="pricing" style="background:#fff;border-top:1px solid var(--line)">
+  <div class="wrap section">
+    <h2 class="h2" style="text-align:center;margin-bottom:12px">Simple, transparent, non-negotiable pricing</h2>
+    <p style="text-align:center;color:var(--muted);margin:0 auto 44px;max-width:620px">The plans are a joke. Everything is free. The project is a personal side project, paid for out of pocket for now, and the AI bill is the only real number on this page.</p>
+    <div class="grid">
+      <div class="card" style="border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px">
+        <h3 style="margin:0;font-size:22px">Team Lead</h3>
+        <div style="font-size:40px;font-weight:700;font-family:'Space Grotesk'">$0<span style="font-size:16px;color:#64748B;font-weight:500"> / quarter</span></div>
+        <p style="margin:0;color:var(--muted);font-size:15px;line-height:1.7">One status request per day<br>Daily stand-up that runs 40 min<br>“Quick question” DMs at 18:59</p>
+        <a href="#demo" class="btn btn-ghost" style="margin-top:auto;text-align:center">Start free</a>
+      </div>
+      <div class="card" style="border:2px solid var(--accent);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:22px">Head of Department</h3><span style="font-size:12px;font-weight:600;color:#fff;background:var(--accent);padding:4px 10px;border-radius:999px">Most aligned</span></div>
+        <div style="font-size:40px;font-weight:700;font-family:'Space Grotesk'">$49<span style="font-size:16px;color:#64748B;font-weight:500"> / reorg</span></div>
+        <p style="margin:0;color:var(--muted);font-size:15px;line-height:1.7">Unlimited recurring meetings, no agenda<br>Auto-generated KPIs that measure nothing<br>Weekly “vision” email nobody opens</p>
+        <a href="#demo" class="btn btn-primary" style="margin-top:auto;text-align:center">Replace my HoD</a>
+      </div>
+      <div class="card" style="border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px">
+        <h3 style="margin:0;font-size:22px">Enterprise VP</h3>
+        <div style="font-size:40px;font-weight:700;font-family:'Space Grotesk'">Let's talk<span style="font-size:16px;color:#64748B;font-weight:500"> (offline)</span></div>
+        <p style="margin:0;color:var(--muted);font-size:15px;line-height:1.7">Quarterly reorg on autopilot<br>Strategy deck generator, 94 slides<br>Takes credit for your work in real time</p>
+        <a href="#demo" class="btn btn-ghost" style="margin-top:auto;text-align:center">Schedule a call about a call</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <h2 class="h2" style="margin-bottom:40px">What our (made-up) customers say</h2>
+  <div class="grid">
+    <figure class="card" style="margin:0"><blockquote style="margin:0 0 16px;font-size:17px;line-height:1.6">“We replaced our whole middle management layer. Output is unchanged, but the calendar is finally empty.”</blockquote><figcaption style="font-size:14px;color:#64748B">Fictional CTO, Synergex</figcaption></figure>
+    <figure class="card" style="margin:0"><blockquote style="margin:0 0 16px;font-size:17px;line-height:1.6">“It asked me for a status update on the status update. I cried. It felt like home.”</blockquote><figcaption style="font-size:14px;color:#64748B">Imaginary Senior Engineer, Alignly</figcaption></figure>
+    <figure class="card" style="margin:0"><blockquote style="margin:0 0 16px;font-size:17px;line-height:1.6">“Honestly I can't tell the difference. Neither can my manager. Wait, which one of us got replaced?”</blockquote><figcaption style="font-size:14px;color:#64748B">Hypothetical PM, Q4 Holdings</figcaption></figure>
+  </div>
+</section>
+
+<section id="said" class="wrap" style="padding-bottom:96px">
+  <h2 class="h2">Things managers actually said</h2>
+  <p class="lead">Overheard in real meetings, everywhere. If you think it's about your manager, it is.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:40px">
+    <div class="quote">“The AI can build it, right? Let’s go live on Friday.”</div>
+    <div class="quote">“Why does it take two weeks? You have AI now.”</div>
+    <div class="quote">“How hard can it be? It's just YAML.”</div>
+    <div class="quote">“I'll vibe-code it myself over the weekend.”</div>
+  </div>
+  <div style="background:var(--ink);color:#F8FAFC;border-radius:24px;padding:48px 40px;display:flex;flex-wrap:wrap;gap:32px;align-items:center">
+    <div style="flex:1 1 480px;min-width:0">
+      <span style="display:inline-block;font-size:13px;font-weight:600;color:var(--ink);background:#FCD34D;padding:6px 12px;border-radius:999px;margin-bottom:16px">The power of AI</span>
+      <h2 style="font-size:clamp(32px,4vw,46px);line-height:1.1;margin:0 0 16px">Built with AI in an afternoon.<br>No managers were consulted.</h2>
+      <p style="font-size:18px;line-height:1.6;color:#CBD5E1;margin:0">This entire site and its agents were built by one engineer and Claude. No sprint planning. No steering committee. No “quick sync”.</p>
+    </div>
+    <div style="flex:1 1 320px;min-width:0;border:1px dashed #475569;border-radius:16px;padding:24px">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8;margin-bottom:10px">Fine print</div>
+      <p style="margin:0;font-size:16px;line-height:1.6;color:#E2E8F0">The engineer knew what YAML is, what JSON is, and what <code class="mono" style="background:#1E293B;padding:2px 6px;border-radius:6px">git push</code> does. Results may vary for people who don't.</p>
+    </div>
+  </div>
+</section>
+
+<section id="github" class="wrap" style="padding-bottom:96px">
+  <div class="card" style="border-radius:24px;padding:40px;display:flex;flex-wrap:wrap;gap:40px;align-items:center">
+    <div style="flex:1 1 420px;min-width:0">
+      <h2 style="font-size:36px;margin:0 0 12px">Open source. Like your manager's door policy.</h2>
+      <p style="font-size:17px;line-height:1.6;color:var(--muted);margin:0 0 20px">Every manager is a small YAML file: who they are, what they obsess about, what they say when the AI writers are on holiday. Add your own manager in five minutes and open a pull request.</p>
+      <a href="https://github.com/replaceyourmanager/replaceyourmanager" target="_blank" rel="noopener" class="btn btn-dark">Star on GitHub</a>
+    </div>
+    <pre class="mono" style="flex:1 1 420px;min-width:0;margin:0;background:var(--ink);color:#E2E8F0;border-radius:16px;padding:24px;font-size:14px;line-height:1.7;overflow-x:auto"><span style="color:#94A3B8">$</span> git clone https://github.com/replaceyourmanager/replaceyourmanager.git
+<span style="color:#94A3B8">$</span> docker compose up -d
+<span style="color:#4ADE80">✓</span> 12 managers deployed
+<span style="color:#4ADE80">✓</span> 4 engineers, outnumbered 3 to 1
+<span style="color:#4ADE80">✓</span> 14 recurring meetings created
+<span style="color:#FCD34D">!</span> Decision deferred to next quarter</pre>
+  </div>
+</section>
+
+<dialog id="d45" class="d45" aria-label="The 45-minute demo">
+  <div class="d45-frame">
+    <div class="d45-top"><span class="d45-rec">&#9679; REC</span><span class="d45-file">ManagerGPT_AI_Strategy_Demo_FINAL_v7.mp4</span>
+      <button type="button" class="d45-x" id="d45-close" aria-label="Close">&#10005;</button></div>
+    <div class="d45-stage">
+      <div class="d45-clock" id="d45-clock">09:00</div>
+      <div class="d45-actor"><div class="d45-bubble" id="d45-bubble"></div><div class="d45-fig" id="d45-fig"></div><div class="d45-name" id="d45-name"></div></div>
+      <div class="d45-board" id="d45-board"></div>
+    </div>
+    <div class="d45-bar">
+      <button type="button" id="d45-play" class="d45-btn" aria-label="Pause">&#10074;&#10074;</button>
+      <span class="d45-time" id="d45-time">00:00 / 45:00</span>
+      <div class="d45-prog"><div id="d45-fill"></div></div>
+      <button type="button" id="d45-sound" class="d45-btn" aria-pressed="true" aria-label="Sound on">&#128266;</button>
+      <button type="button" id="d45-skip" class="d45-btn d45-skip">&#9197; Skip to the conclusion</button>
+    </div>
+  </div>
+</dialog>
+</main>
+
+<footer class="rym-footer"><div class="wrap">
+  <p class="footer-brand">ReplaceYourManager</p>
+  <p class="fine">Everyone is succeeding. Nothing is working.</p>
+  <nav aria-label="Footer"><a href="/about">About</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a></nav>
+  <p class="fine">Built by one human. Powered by AI. Inspired by management.</p>
+  <div class="footer-stats"><div><strong>1 FTE</strong><span>Global workforce</span></div><div><strong>0</strong><span>Steering committees</span></div><div><strong>0</strong><span>Unnecessary meetings</span></div></div>
+  <p class="fine">AI-generated satire. All fictional characters and organisations are unaffiliated with any employer. Not every output is reviewed by a human.<span id="contact-line"></span></p>
+  <p class="fine">© 2026 ReplaceYourManager · Independently developed · Self-funded · Best effort</p>
+</div></footer>
+
+<script>
+(() => {
+  const API = window.RYM_API || '';  // same origin by default
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'style') n.style.cssText = v; else if (k === 'class') n.className = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) n.append(k);  // strings become text nodes: no HTML injection
+    return n;
+  };
+
+  // ---- cast: cards + chips -------------------------------------------------
+  let agents = [], selected = null;
+  const chips = $('agent-chips');
+  const people = {};   // slug -> public agent, filled from /api/agents and from scenes
+  const characterName = (a) => (a.name || a.slug || '').replace(/^The /, '');
+  const jobName = (a) => a.job_title || characterName(a);
+  const short = (slug) => slug === 'you' ? 'You' : slug === 'customer' ? 'Customer' : jobName(people[slug] || {slug});
+  function mergePeople(incoming) {
+    for (const [slug, person] of Object.entries(incoming || {})) {
+      const previous = people[slug] || {};
+      people[slug] = {...previous, ...person, job_title: person.job_title || previous.job_title || ''};
+    }
+  }
+
+  const WORKPLACES = [['it', 'IT'], ['corporate', 'Corporate office'], ['public', 'Public sector', true],
+    ['healthcare', 'Hospital', true], ['education', 'School', true], ['retail', 'Retail', true]];
+  const enabledMeta = document.querySelector('meta[name="rym-workplaces"]');
+  const enabled = enabledMeta ? enabledMeta.content.split(',') : ['it', 'corporate'];
+  const SHOWN = WORKPLACES.filter(([key]) => enabled.includes(key));
+  let workplace = SHOWN.length ? SHOWN[0][0] : 'it';
+  if (SHOWN.length < 2) $('workplace-chips').closest('fieldset').style.display = 'none';
+  function renderWorkplaces() {
+    $('workplace-chips').replaceChildren(...SHOWN.map(([key, label, beta]) => {
+      const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(key === workplace) }, label);
+      if (beta) b.append(el('span', { style: 'margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.06em;opacity:.75' }, 'BETA'));
+      b.onclick = () => {
+        workplace = key;
+        if (selected && !(people[selected] && (people[selected].domains || []).includes(key))) selected = null;
+        renderWorkplaces(); renderChips();
+      };
+      return b;
+    }));
+  }
+  renderWorkplaces();
+
+  function renderChips() {
+    const chosen = agents.find(a => a.slug === selected);
+    $('character-selection').textContent = chosen ? jobName(chosen) : 'Auto · relevant manager';
+    const managers = agents.filter((a) => a.role === 'manager' && (!a.domains || a.domains.includes(workplace)));
+    chips.replaceChildren(...[{ slug: null, name: 'Auto · relevant manager' }, ...managers].map((a) => {
+      const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(a.slug === selected) },
+        a.slug ? (jobName(a) === characterName(a) ? jobName(a) : `${jobName(a)} · ${characterName(a)}`) : a.name);
+      b.onclick = () => { selected = a.slug; renderChips(); };
+      return b;
+    }));
+  }
+
+  fetch(API + '/api/agents').then((r) => r.json()).then((list) => {
+    agents = list;
+    mergePeople(Object.fromEntries(list.map(a => [a.slug, a])));
+    const ROLE_STYLE = { manager: 'background:#EEF2FF;color:#3730A3', technician: 'background:#DCFCE7;color:#166534', advisor: 'background:#FCE7F3;color:#9D174D' };
+    const ROLE_LABEL = { manager: 'Manager', technician: 'Does the work', advisor: 'Outside expert' };
+    function cast(a) {
+      if (a.domains && !a.domains.includes(workplace)) { workplace = a.domains.includes('it') ? 'it' : a.domains[0]; renderWorkplaces(); }
+      selected = a.slug; renderChips();
+      $('film-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => qInput.focus(), 500);
+    }
+    function detail(a) {
+      const box = $('lt-detail');
+      const pic = el('div'); pic.innerHTML = figure(a.slug, a.role, { armsUp: a.role === 'technician' });
+      const text = el('div', { style: 'flex:1 1 240px;min-width:0' },
+        el('span', { class: 'lt-role', style: ROLE_STYLE[a.role] || '' }, ROLE_LABEL[a.role] || a.role),
+        el('h3', {}, jobName(a)), el('p', {}, a.name), el('p', {}, a.tagline), el('p', {}, a.authority || ''), el('p', {}, a.authority_limits || ''));
+      const parts = [pic.firstElementChild, text];
+      if (a.role === 'manager') {
+        const b = el('button', { type: 'button', class: 'btn', style: 'background:var(--amber);color:var(--ink);flex:none' }, 'Cast in a film →');
+        b.onclick = () => cast(a);
+        parts.push(b);
+      } else {
+        parts.push(el('span', { style: 'font-size:13px;color:#94A3B8;flex:none;max-width:180px' },
+          a.role === 'technician' ? 'Consulted when their expertise is relevant.' : 'Consulted when their mandate is relevant.'));
+      }
+      box.replaceChildren(...parts);
+      document.querySelectorAll('.lt-av').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.slug === a.slug)));
+    }
+    const avatar = (a, opts = {}) => {
+      const b = el('button', { type: 'button', class: 'lt-av', role: 'listitem', 'data-slug': a.slug, 'aria-label': `${jobName(a)} — ${a.name}: ${a.tagline}` });
+      b.innerHTML = figure(a.slug, a.role, opts);          // our own SVG
+      b.append(el('span', {}, jobName(a)), el('span', {style:'font-size:10px;opacity:.75;min-height:0'}, characterName(a)));
+      b.addEventListener('mouseenter', () => detail(a));
+      b.addEventListener('focus', () => detail(a));
+      b.addEventListener('click', () => { detail(a); if (a.role === 'manager' && b.dataset.armed === '1') cast(a); b.dataset.armed = '1'; });
+      return b;
+    };
+    const byRole = (r) => list.filter((a) => a.role === r);
+    const managers = byRole('manager'), techs = byRole('technician'), advisors = byRole('advisor');
+    $('lt-managers').replaceChildren(...managers.map((a) => avatar(a)));
+    $('lt-workers').replaceChildren(...techs.map((a) => avatar(a, { armsUp: true })));
+    $('lt-advisors').replaceChildren(...advisors.map((a) => avatar(a)));
+    $('lt-count-m').textContent = managers.length;
+    if ($('bts-chars')) $('bts-chars').textContent = list.length;
+    $('lt-caption').textContent = `The people who do the work · ${techs.length} · holding up ${managers.length} managers`;
+    if (managers.length) detail(managers[0]);
+    renderChips();
+  }).catch(() => renderChips());
+
+  // ---- the movie (animated) ---------------------------------------------------
+  // Everything below is CSS/SVG in the browser. The server only writes the script.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const qInput = $('question'), rollBtn = $('roll'), stage = $('stage'), bg = $('bg'), actorsEl = $('actors');
+  const subtitle = $('subtitle'), overlay = $('overlay'), scriptEl = $('script');
+  let speed = 1, soundOn = false, voices = [];
+
+  // ---- characters -------------------------------------------------------------
+  const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const SKIN = ['#F6D2B8', '#E7B48F', '#C98E66', '#8D5B3C', '#F1C27D'];
+  const HAIR = ['#2B2118', '#6B4423', '#A0522D', '#D4A017', '#9CA3AF', '#111827'];
+  const SHIRT = { manager: ['#1E3A8A', '#334155', '#4C1D95', '#0F766E', '#7C2D12', '#1F2937'], technician: ['#15803D', '#C2410C', '#0369A1', '#A16207'], advisor: ['#BE185D', '#6D28D9', '#0F172A', '#B45309'], you: ['#2F5BFF'], guest: ['#64748B'] };
+  const PROPS = {
+    'l1-oracle': 'headset', contractor: 'clipboard', 'senior-on-notice': 'mug', intern: 'laptop',
+    'ai-visionary': 'glasses', 'kpi-alchemist': 'chart', 'status-requester': 'phone', you: 'none',
+    'thought-leader': 'phone', 'vendor-rep': 'chart', 'hr-partner': 'clipboard', 'big-four-consultant': 'tie', 'product-owner': 'laptop', 'scrum-master': 'phone',
+    'form-keeper': 'clipboard', 'procurement-officer': 'chart', 'legal-colleague': 'glasses', 'compliance-officer': 'clipboard',
+    'head-nurse': 'none', 'facilities-manager': 'phone', 'school-secretary': 'glasses', inspector: 'clipboard',
+    'parent-committee': 'phone', 'stockroom-veteran': 'none', 'mystery-shopper': 'glasses', 'executive-assistant': 'phone',
+    mayor: 'tie', 'town-clerk': 'clipboard', 'department-head': 'glasses', councillor: 'tie', 'deputy-mayor': 'phone',
+  };
+
+  function figure(slug, role, opts = {}) {
+    const h = hash(slug);
+    const skin = SKIN[h % SKIN.length], hair = HAIR[(h >>> 3) % HAIR.length];
+    const shirts = SHIRT[slug === 'you' ? 'you' : role] || SHIRT.manager;
+    const shirt = slug === 'status-requester' ? '#8198B5' : shirts[(h >>> 5) % shirts.length];
+    const outline = 'stroke="#17212E" stroke-width="1.6" paint-order="stroke fill"';
+    const prop = PROPS[slug] || (role === 'manager' ? 'tie' : 'none');
+    const extra = {
+      tie: '<polygon points="50,72 45,80 50,106 55,80" fill="#DC2626"/>',
+      headset: '<path d="M24 42 a26 26 0 0 1 52 0" fill="none" stroke="#111" stroke-width="4"/><rect x="19" y="38" width="8" height="14" rx="3" fill="#111"/><path d="M23 52 q4 12 18 12" fill="none" stroke="#111" stroke-width="3"/>',
+      clipboard: '<rect x="4" y="88" width="22" height="28" rx="3" fill="#A16207"/><rect x="8" y="93" width="14" height="19" fill="#fff"/>',
+      mug: '<rect x="76" y="100" width="16" height="16" rx="3" fill="#fff" stroke="#111" stroke-width="2"/><path d="M80 96 q3 -6 0 -10 M86 96 q3 -6 0 -10" stroke="#9CA3AF" stroke-width="2" fill="none"/>',
+      laptop: '<rect x="28" y="96" width="44" height="26" rx="3" fill="#CBD5E1" stroke="#111" stroke-width="2"/><circle cx="50" cy="109" r="3" fill="#94A3B8"/>',
+      glasses: '<circle cx="41" cy="42" r="7" fill="none" stroke="#111" stroke-width="2.5"/><circle cx="59" cy="42" r="7" fill="none" stroke="#111" stroke-width="2.5"/><line x1="48" y1="42" x2="52" y2="42" stroke="#111" stroke-width="2.5"/>',
+      chart: '<rect x="74" y="92" width="22" height="24" rx="2" fill="#fff" stroke="#111" stroke-width="2"/><polyline points="77,112 83,104 88,108 94,96" fill="none" stroke="#16A34A" stroke-width="2.5"/>',
+      phone: '<rect x="78" y="94" width="11" height="19" rx="2" fill="#111"/><rect x="80" y="97" width="7" height="12" fill="#60A5FA"/>',
+      none: '',
+    }[prop];
+    return `<svg viewBox="0 0 100 180" aria-hidden="true">
+      <ellipse cx="50" cy="176" rx="30" ry="4" fill="rgba(0,0,0,.15)"/>
+      <rect x="37" y="122" width="10" height="50" rx="4" fill="#1F2937"/><rect x="53" y="122" width="10" height="50" rx="4" fill="#1F2937"/>
+      <ellipse cx="41" cy="173" rx="9" ry="4" fill="#111"/><ellipse cx="59" cy="173" rx="9" ry="4" fill="#111"/>
+      ${opts.armsUp
+        ? `<rect x="14" y="2" width="11" height="80" rx="5.5" fill="${shirt}" ${outline} transform="rotate(-8 19 80)"/><rect x="75" y="2" width="11" height="80" rx="5.5" fill="${shirt}" ${outline} transform="rotate(8 81 80)"/>`
+        : `<rect x="16" y="76" width="11" height="44" rx="5.5" fill="${shirt}" ${outline}/><rect x="73" y="76" width="11" height="44" rx="5.5" fill="${shirt}" ${outline}/>`}
+      <rect x="25" y="68" width="50" height="60" rx="18" fill="${shirt}" ${outline}/>
+      ${opts.armsUp ? `<circle cx="13" cy="4" r="6" fill="${skin}"/><circle cx="87" cy="4" r="6" fill="${skin}"/><path class="sweat" d="M72 22 q4 7 0 10 q-4 -3 0 -10z" fill="#38BDF8"/>`
+                    : `<circle cx="21" cy="121" r="5.5" fill="${skin}"/><circle cx="79" cy="121" r="5.5" fill="${skin}"/>`}
+      <circle cx="50" cy="40" r="26" fill="${skin}" ${outline}/>
+      <path d="M24 38 q2 -26 26 -26 q24 0 26 26 q-10 -10 -26 -12 q-16 2 -26 12z" fill="${hair}"/>
+      <ellipse class="eye" cx="41" cy="42" rx="3" ry="3.4" fill="#111"/><ellipse class="eye" cx="59" cy="42" rx="3" ry="3.4" fill="#111"/>
+      <rect class="mouth" x="43" y="54" width="14" height="2.6" rx="1.3" fill="#7F1D1D"/>
+      ${extra}
+    </svg>`;
+  }
+
+  // ---- sets (static, authored here) -----------------------------------------------
+  const FLOOR = '<rect x="0" y="470" width="1600" height="430" fill="#E7D9BF"/><rect x="0" y="466" width="1600" height="8" fill="#CDBB98"/>';
+  const SVG = (bgc, body) => `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="${bgc}"/>${body}</svg>`;
+  const T = (x, y, size, fill, text, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" fill="${fill}" ${extra}>${text}</text>`;
+  const COMIC = 'font-family="Comic Neue, Comic Sans MS, sans-serif"';
+  const FIRE = `<g id="fire" style="opacity:0;transition:opacity 1s">${[150, 380, 1220, 1450].map((x, i) => `<path class="flame" style="animation-delay:${i * 0.11}s" d="M${x} 560 q-60 -60 -10 -150 q10 60 40 40 q-10 -80 50 -120 q-10 90 50 110 q30 -40 10 -80 q70 80 0 200z" fill="#F97316"/><path class="flame" style="animation-delay:${i * 0.07 + 0.1}s" d="M${x + 25} 560 q-30 -40 0 -90 q10 40 30 20 q0 50 20 70z" fill="#FDE047"/>`).join('')}</g>`;
+  const ALARM = '<circle class="alarm" id="alarm" cx="120" cy="90" r="40" fill="#EF4444" style="opacity:0"/>';
+  const TILES = (cols, rows, muted) => {
+    let out = '';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = 120 + c * (1360 / cols), y = 70 + r * 130, w = 1360 / cols - 20, i = r * cols + c;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="110" rx="10" fill="${muted.includes(i) ? '#111827' : '#374151'}"/>`;
+      out += muted.includes(i)
+        ? `<text x="${x + w / 2}" y="${y + 62}" font-size="18" text-anchor="middle" font-family="Inter" fill="#9CA3AF">camera off</text>`
+        : `<circle cx="${x + w / 2}" cy="${y + 50}" r="26" fill="#9CA3AF"/>`;
+      if (i % 3 === 1) out += `<rect x="${x + 8}" y="${y + 84}" width="22" height="18" rx="4" fill="#DC2626"/>`;
+    }
+    return out;
+  };
+  const COFFEE = (label) => `<rect x="1120" y="200" width="200" height="270" rx="14" fill="#374151"/><rect x="1145" y="225" width="150" height="70" rx="6" fill="#111827"/>
+        ${T(1220, 270, 24, '#F87171', label)}<rect x="1195" y="340" width="50" height="60" fill="#1F2937"/><rect x="1205" y="420" width="30" height="40" rx="4" fill="#fff"/>
+        <rect x="80" y="380" width="900" height="24" fill="#A16207"/><rect x="100" y="404" width="860" height="66" fill="#CA8A04"/>
+        ${[160, 230, 300].map((x) => `<rect x="${x}" y="340" width="40" height="40" rx="6" fill="#fff" stroke="#9CA3AF" stroke-width="3"/>`).join('')}
+        <rect x="1400" y="120" width="150" height="350" rx="10" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="4"/><rect x="1420" y="170" width="70" height="60" fill="#FDE68A"/>
+        <text x="1455" y="200" font-size="13" text-anchor="middle" ${COMIC} font-weight="700" fill="#713F12">LABEL</text><text x="1455" y="218" font-size="13" text-anchor="middle" ${COMIC} font-weight="700" fill="#713F12">YOUR FOOD</text>`;
+
+  const SETS = {
+    // ---- scene 1: the ask
+    office: SVG('#FDF2E0', `<rect x="1060" y="90" width="380" height="260" rx="8" fill="#BAE6FD" stroke="#78716C" stroke-width="10"/><line x1="1250" y1="90" x2="1250" y2="350" stroke="#78716C" stroke-width="8"/>
+        <circle cx="1150" cy="170" r="34" fill="#FDE68A"/>
+        <rect x="160" y="110" width="220" height="150" fill="#fff" stroke="#57534E" stroke-width="6"/>${T(270, 175, 30, '#1E3A8A', 'SYNERGY')}<text x="270" y="215" font-size="20" text-anchor="middle" font-family="Inter" fill="#57534E">is a choice</text>
+        ${FLOOR}<rect x="560" y="520" width="480" height="24" rx="6" fill="#92400E"/><rect x="580" y="544" width="20" height="150" fill="#78350F"/><rect x="1000" y="544" width="20" height="150" fill="#78350F"/>
+        <rect x="740" y="452" width="120" height="70" rx="6" fill="#334155"/><rect x="750" y="460" width="100" height="54" fill="#93C5FD"/>
+        <rect x="1420" y="380" width="70" height="90" rx="8" fill="#9A3412"/><circle cx="1455" cy="340" r="60" fill="#16A34A"/>`),
+    coffee_machine: SVG('#FEF9C3', `${COFFEE('BREWING…')}${FLOOR}`),
+    elevator: SVG('#CBD5E1', `${[0, 1, 2, 3].map((i) => `<rect x="${i * 400 + 10}" y="0" width="380" height="470" fill="#E2E8F0" stroke="#94A3B8" stroke-width="6"/>`).join('')}
+        <rect x="690" y="40" width="220" height="80" rx="10" fill="#111827"/>${T(800, 98, 46, '#F59E0B', '▲ 7')}
+        <rect x="1440" y="170" width="90" height="230" rx="10" fill="#94A3B8"/>${[0, 1, 2, 3, 4, 5].map((i) => `<circle cx="1485" cy="${200 + i * 34}" r="11" fill="${i === 2 ? '#F59E0B' : '#F8FAFC'}"/>`).join('')}
+        <rect x="0" y="300" width="1600" height="10" fill="#64748B"/>
+        <text x="200" y="230" font-size="22" ${COMIC} fill="#475569"></text>
+        <rect x="0" y="470" width="1600" height="430" fill="#64748B"/>`),
+    video_call: SVG('#0B1120', `${TILES(4, 3, [1, 2, 5, 6, 9])}
+        <rect x="560" y="440" width="480" height="60" rx="30" fill="#1F2937"/><circle cx="640" cy="470" r="18" fill="#DC2626"/><circle cx="720" cy="470" r="18" fill="#4B5563"/><rect x="900" y="452" width="110" height="36" rx="18" fill="#DC2626"/>
+        ${T(955, 477, 18, '#fff', 'Leave')}<rect x="0" y="520" width="1600" height="380" fill="#111827"/>`),
+    // ---- scene 2: the meeting
+    meeting_room: SVG('#E0E7FF', `<rect x="520" y="70" width="560" height="300" rx="10" fill="#fff" stroke="#475569" stroke-width="8"/>
+        <text x="800" y="150" font-size="46" text-anchor="middle" ${COMIC} font-weight="700" fill="#1D4ED8">ALIGNMENT</text>
+        <path d="M600 200 C 700 260, 760 160, 860 230 S 980 190, 1000 260" fill="none" stroke="#DC2626" stroke-width="6"/><text x="800" y="330" font-size="26" text-anchor="middle" ${COMIC} fill="#475569"></text>
+        <circle cx="1350" cy="160" r="70" fill="#fff" stroke="#475569" stroke-width="8"/><line x1="1350" y1="160" x2="1350" y2="110" stroke="#111" stroke-width="7"/><line x1="1350" y1="160" x2="1390" y2="175" stroke="#111" stroke-width="5"/>
+        ${FLOOR}<rect x="180" y="610" width="1240" height="46" rx="20" fill="#78350F"/><rect x="260" y="656" width="26" height="200" fill="#57270B"/><rect x="1314" y="656" width="26" height="200" fill="#57270B"/>`),
+    offsite: SVG('#BFDBFE', `<circle cx="1400" cy="130" r="70" fill="#FDE047"/>
+        <path d="M0 60 ${[...Array(17)].map((_, i) => `L${i * 100 + 50} 110 L${i * 100 + 100} 60`).join(' ')}" fill="none" stroke="#64748B" stroke-width="3"/>
+        ${[...Array(16)].map((_, i) => `<polygon points="${i * 100 + 15},64 ${i * 100 + 85},64 ${i * 100 + 50},104" fill="${['#F472B6', '#FBBF24', '#34D399', '#60A5FA'][i % 4]}"/>`).join('')}
+        <rect x="660" y="150" width="280" height="300" rx="6" fill="#fff" stroke="#57534E" stroke-width="6"/><line x1="800" y1="450" x2="740" y2="540" stroke="#57534E" stroke-width="8"/><line x1="800" y1="450" x2="860" y2="540" stroke="#57534E" stroke-width="8"/>
+        <text x="800" y="210" font-size="34" text-anchor="middle" ${COMIC} font-weight="700" fill="#BE185D">OUR VALUES</text>
+        <text x="800" y="260" font-size="24" text-anchor="middle" ${COMIC} fill="#1F2937">1. Bold</text><text x="800" y="300" font-size="24" text-anchor="middle" ${COMIC} fill="#1F2937">2. Agile</text><text x="800" y="340" font-size="24" text-anchor="middle" ${COMIC} fill="#1F2937">3. Bold (again)</text>
+        <rect x="0" y="470" width="1600" height="430" fill="#86EFAC"/>
+        ${[[150, '#F97316'], [420, '#8B5CF6'], [1180, '#EF4444'], [1440, '#0EA5E9']].map(([x, c]) => `<ellipse cx="${x}" cy="640" rx="95" ry="60" fill="${c}"/>`).join('')}`),
+    // ---- scene 3: the minutes
+    inbox: SVG('#F1F5F9', `<rect x="0" y="0" width="1600" height="90" fill="#1E293B"/><circle cx="60" cy="45" r="14" fill="#EF4444"/><circle cx="100" cy="45" r="14" fill="#F59E0B"/><circle cx="140" cy="45" r="14" fill="#22C55E"/>
+        <text x="800" y="58" font-size="30" text-anchor="middle" font-family="Inter" fill="#E2E8F0">Inbox</text>
+        <rect x="60" y="140" width="360" height="700" rx="12" fill="#E2E8F0"/>
+        ${[180, 270, 360, 450].map((y) => `<rect x="90" y="${y}" width="300" height="70" rx="8" fill="#fff"/>`).join('')}`),
+    // ---- scene 4: the consultation
+    helpdesk: SVG('#DCFCE7', `<rect x="560" y="60" width="480" height="90" rx="10" fill="#14532D"/>${T(800, 120, 44, '#fff', 'HELPDESK')}
+        <rect x="1240" y="150" width="220" height="330" rx="10" fill="#1F2937"/>
+        ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="1265" y="${175 + i * 50}" width="170" height="34" rx="4" fill="#374151"/><circle class="blink-led" cx="1290" cy="${192 + i * 50}" r="6" fill="${i % 2 ? '#22C55E' : '#F59E0B'}" style="animation-delay:${i * 0.17}s"/>`).join('')}
+        <rect x="160" y="130" width="300" height="200" fill="#FEF9C3" stroke="#A16207" stroke-width="6"/>
+        ${['Support'].map((t, i) => `<text x="310" y="${200 + i * 40}" font-size="26" text-anchor="middle" ${COMIC} font-weight="700" fill="#713F12">${t}</text>`).join('')}
+        ${FLOOR}<rect x="200" y="560" width="520" height="24" rx="6" fill="#57534E"/><rect x="230" y="584" width="18" height="140" fill="#44403C"/><rect x="672" y="584" width="18" height="140" fill="#44403C"/>`),
+    server_room: SVG('#0F172A', `${[0, 1, 2, 3, 4, 5].map((r) => `<rect x="${60 + r * 260}" y="60" width="200" height="410" rx="8" fill="#1E293B" stroke="#334155" stroke-width="4"/>
+        ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${80 + r * 260}" y="${85 + i * 52}" width="160" height="36" rx="4" fill="#0B1220"/><circle class="blink-led" cx="${100 + r * 260}" cy="${103 + i * 52}" r="6" fill="${(i + r) % 3 ? '#22C55E' : '#38BDF8'}" style="animation-delay:${(i + r) * 0.13}s"/>`).join('')}`).join('')}
+        <path d="M120 470 C 300 380, 500 520, 760 430 S 1200 520, 1500 420" fill="none" stroke="#F59E0B" stroke-width="6"/><path d="M100 460 C 400 540, 700 380, 1000 470 S 1300 400, 1550 470" fill="none" stroke="#EF4444" stroke-width="6"/>
+        <rect x="0" y="470" width="1600" height="430" fill="#334155"/>${[...Array(16)].map((_, i) => `<line x1="${i * 100}" y1="470" x2="${i * 100}" y2="900" stroke="#475569" stroke-width="3"/>`).join('')}`),
+    parking_lot: SVG('#E0F2FE', `<circle cx="200" cy="140" r="60" fill="#FDE047"/>
+        <rect x="1150" y="140" width="300" height="110" rx="10" fill="#1D4ED8"/>${T(1300, 185, 30, '#fff', 'VISITOR')}${T(1300, 225, 30, '#fff', 'PARKING')}<rect x="1290" y="250" width="20" height="220" fill="#64748B"/>
+        <rect x="380" y="330" width="460" height="110" rx="40" fill="#DC2626"/><rect x="460" y="270" width="280" height="90" rx="30" fill="#DC2626"/><rect x="490" y="285" width="100" height="60" rx="10" fill="#BAE6FD"/><rect x="610" y="285" width="100" height="60" rx="10" fill="#BAE6FD"/>
+        <circle cx="480" cy="445" r="38" fill="#111"/><circle cx="740" cy="445" r="38" fill="#111"/>
+        <rect x="0" y="470" width="1600" height="430" fill="#6B7280"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${i * 210 + 40}" y="560" width="12" height="200" fill="#F8FAFC"/>`).join('')}`),
+    // ---- scene 5: the disaster
+    all_hands: SVG('#1E1B4B', `<rect x="400" y="50" width="800" height="400" rx="8" fill="#F8FAFC"/>${T(800, 170, 50, '#1E1B4B', '')}
+        <text id="slide-sub" x="800" y="250" font-size="34" text-anchor="middle" font-family="Inter" fill="#334155"></text>
+        <text x="800" y="420" font-size="24" text-anchor="middle" font-family="Inter" fill="#94A3B8"></text>
+        ${ALARM}<rect x="0" y="560" width="1600" height="340" fill="#312E81"/>${FIRE}`),
+    client_demo: SVG('#F1F5F9', `<rect x="420" y="40" width="760" height="400" rx="10" fill="#0F172A"/><rect x="440" y="60" width="720" height="360" rx="6" fill="#1E3A8A"/>
+        <rect x="460" y="80" width="180" height="40" rx="20" fill="#DC2626"/>${T(550, 108, 22, '#fff', '● LIVE DEMO')}
+        <text id="slide-sub" x="800" y="250" font-size="40" text-anchor="middle" font-family="Inter" font-weight="700" fill="#F8FAFC"></text>
+        <rect x="80" y="120" width="250" height="90" rx="8" fill="#fff" stroke="#CBD5E1" stroke-width="4"/>${T(205, 158, 22, '#0F172A', 'BIGGEST CLIENT')}<text x="205" y="190" font-size="18" text-anchor="middle" font-family="Inter" fill="#64748B">(very important)</text>
+        ${ALARM}${FLOOR}<rect x="200" y="600" width="1200" height="40" rx="16" fill="#1F2937"/>${FIRE}`),
+    war_room: SVG('#1A0E12', `${[0, 1, 2, 3].map((i) => `<rect x="${80 + i * 380}" y="60" width="340" height="190" rx="8" fill="#111827" stroke="#7F1D1D" stroke-width="4"/>
+        <polyline points="${100 + i * 380},220 ${160 + i * 380},200 ${220 + i * 380},210 ${280 + i * 380},120 ${340 + i * 380},90 ${390 + i * 380},80" fill="none" stroke="#EF4444" stroke-width="6"/>`).join('')}
+        <rect x="430" y="280" width="740" height="150" rx="8" fill="#111827" stroke="#EF4444" stroke-width="4"/>
+        <text id="slide-sub" x="800" y="370" font-size="38" text-anchor="middle" font-family="Inter" font-weight="700" fill="#FCA5A5"></text>
+        ${ALARM}<rect x="0" y="470" width="1600" height="430" fill="#2A1519"/>${FIRE}`),
+  };
+  // ---- workplace sets (universal, no country-specific details) ----------------------------
+  Object.assign(SETS, {
+    service_counter: SVG('#E7E5E4', `<rect x="560" y="40" width="480" height="120" rx="10" fill="#111827"/>
+        <text x="800" y="90" font-size="26" text-anchor="middle" font-family="Inter" fill="#9CA3AF">NOW SERVING</text>${T(800, 145, 52, '#F87171', '047')}
+        ${[0, 1, 2, 3].map((i) => `<rect x="${120 + i * 360}" y="200" width="300" height="200" rx="8" fill="#D6D3D1" stroke="#78716C" stroke-width="5"/>
+        <rect x="${140 + i * 360}" y="220" width="260" height="110" fill="#E0F2FE" opacity=".7"/><text x="${270 + i * 360}" y="380" font-size="22" text-anchor="middle" font-family="Inter" font-weight="700" fill="#57534E">${['OPEN', 'CLOSED', 'CLOSED', 'LUNCH'][i]}</text>`).join('')}
+        <rect x="1380" y="420" width="70" height="50" rx="6" fill="#DC2626"/><text x="1415" y="452" font-size="16" text-anchor="middle" font-family="Inter" fill="#fff">TAKE A</text>
+        ${FLOOR}`),
+    archive: SVG('#292524', `<circle cx="800" cy="40" r="26" fill="#FDE68A"/><path d="M800 66 L640 470 L960 470 Z" fill="#FDE68A" opacity=".12"/>
+        ${[0, 1, 2, 3, 4, 5, 6].map((c) => [0, 1, 2, 3].map((r) => `<rect x="${40 + c * 225}" y="${90 + r * 95}" width="200" height="85" rx="4" fill="#57534E" stroke="#44403C" stroke-width="3"/><rect x="${120 + c * 225}" y="${125 + r * 95}" width="40" height="10" rx="3" fill="#A8A29E"/>`).join('')).join('')}
+        <rect x="0" y="470" width="1600" height="430" fill="#44403C"/>`),
+    hospital_corridor: SVG('#ECFEFF', `<rect x="0" y="380" width="1600" height="16" fill="#67E8F9"/>
+        ${['RADIOLOGY →', '← ADMIN', 'BILLING ↑', 'WAITING AREA', '← EXIT?'].map((t, i) => `<rect x="${80 + i * 300}" y="${70 + (i % 2) * 70}" width="250" height="56" rx="6" fill="#155E75"/>${T(205 + i * 300, 107 + (i % 2) * 70, 22, '#fff', t)}`).join('')}
+        <circle cx="1450" cy="300" r="50" fill="#fff" stroke="#0E7490" stroke-width="6"/><line x1="1450" y1="300" x2="1450" y2="266" stroke="#111" stroke-width="5"/><line x1="1450" y1="300" x2="1478" y2="310" stroke="#111" stroke-width="4"/>
+        <rect x="0" y="470" width="1600" height="430" fill="#CFFAFE"/>
+        ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${200 + i * 150}" y="520" width="110" height="20" rx="6" fill="#F97316"/><rect x="${200 + i * 150}" y="470" width="110" height="54" rx="10" fill="#FB923C"/>`).join('')}`),
+    nurses_station: SVG('#F0FDFA', `<rect x="140" y="80" width="420" height="250" rx="8" fill="#fff" stroke="#0F766E" stroke-width="6"/>
+        ${T(350, 130, 28, '#0F766E', 'ROTA')}${[0, 1, 2, 3].map((i) => `<rect x="170" y="${155 + i * 40}" width="360" height="26" fill="${i === 2 ? '#FCA5A5' : '#CCFBF1'}"/>`).join('')}
+        <rect x="1080" y="180" width="200" height="150" rx="10" fill="#E5E7EB" stroke="#6B7280" stroke-width="5"/>${T(1180, 250, 22, '#DC2626', 'PAPER JAM')}<text x="1180" y="285" font-size="18" text-anchor="middle" font-family="Inter" fill="#6B7280">(since Tuesday)</text>
+        ${FLOOR}<rect x="80" y="520" width="1440" height="70" rx="12" fill="#0F766E"/>`),
+    staff_room: SVG('#FEF3C7', `<rect x="160" y="80" width="560" height="300" rx="6" fill="#fff" stroke="#92400E" stroke-width="6"/>${T(440, 125, 26, '#92400E', 'TIMETABLE')}
+        ${[0, 1, 2, 3, 4].map((c) => [0, 1, 2, 3].map((r) => `<rect x="${185 + c * 105}" y="${145 + r * 55}" width="95" height="45" fill="${['#BFDBFE', '#FBCFE8', '#BBF7D0', '#FDE68A'][(c + r) % 4]}"/>`).join('')).join('')}
+        <rect x="1100" y="300" width="80" height="90" rx="10" fill="#374151"/><rect x="1180" y="320" width="20" height="40" rx="6" fill="#374151"/>
+        <rect x="1240" y="120" width="220" height="140" fill="#FDE68A" stroke="#A16207" stroke-width="5"/><text x="1350" y="180" font-size="22" text-anchor="middle" ${COMIC} font-weight="700" fill="#713F12">WHO TOOK</text><text x="1350" y="215" font-size="22" text-anchor="middle" ${COMIC} font-weight="700" fill="#713F12">MY YOGHURT?</text>
+        ${FLOOR}`),
+    classroom: SVG('#F5F5F4', `<rect x="320" y="70" width="960" height="330" rx="10" fill="#14532D" stroke="#78350F" stroke-width="14"/>
+        <text x="800" y="170" font-size="40" text-anchor="middle" ${COMIC} fill="#F0FDF4">Today: NEW STRATEGY</text><text x="800" y="240" font-size="30" text-anchor="middle" ${COMIC} fill="#BBF7D0">(same as last year's)</text>
+        <rect x="380" y="400" width="840" height="14" fill="#A16207"/>
+        ${FLOOR}${[0, 1, 2, 3, 4].map((i) => `<rect x="${140 + i * 290}" y="640" width="200" height="22" rx="4" fill="#92400E"/>`).join('')}`),
+    stockroom: SVG('#E7E5E4', `${[0, 1, 2, 3].map((c) => `<rect x="${60 + c * 390}" y="40" width="20" height="430" fill="#78716C"/><rect x="${400 + c * 390}" y="40" width="20" height="430" fill="#78716C"/>
+        ${[0, 1, 2].map((r) => `<rect x="${60 + c * 390}" y="${150 + r * 130}" width="360" height="12" fill="#78716C"/>
+        ${[0, 1, 2].map((b) => `<rect x="${95 + c * 390 + b * 105}" y="${80 + r * 130}" width="90" height="70" fill="#D97706" stroke="#92400E" stroke-width="3"/>`).join('')}`).join('')}`).join('')}
+        <rect x="0" y="470" width="1600" height="430" fill="#A8A29E"/>`),
+    checkout: SVG('#FFF7ED', `${[0, 1, 2, 3].map((i) => `<rect x="${120 + i * 360}" y="60" width="90" height="60" rx="8" fill="${i === 0 ? '#16A34A' : '#DC2626'}"/>${T(165 + i * 360, 100, 24, '#fff', String(i + 1))}`).join('')}
+        <rect x="900" y="160" width="560" height="110" rx="10" fill="#DC2626"/>${T(1180, 205, 30, '#fff', 'MEGA SALE')}<text x="1180" y="245" font-size="22" text-anchor="middle" font-family="Inter" fill="#FEE2E2">on things nobody needs</text>
+        ${FLOOR}${[0, 1, 2, 3].map((i) => `<rect x="${80 + i * 360}" y="560" width="260" height="60" rx="8" fill="#334155"/><rect x="${250 + i * 360}" y="500" width="60" height="60" rx="6" fill="#111827"/>`).join('')}`),
+  });
+
+  // ---- town hall sets -----------------------------------------------------------------
+  const FLAG = (x) => `<rect x="${x}" y="60" width="8" height="330" fill="#78716C"/><rect x="${x + 8}" y="70" width="120" height="80" fill="#1D4ED8"/><rect x="${x + 8}" y="150" width="120" height="0" fill="#fff"/>`;
+  Object.assign(SETS, {
+    mayors_office: SVG('#F5F0E6', `${FLAG(130)}
+        <rect x="560" y="70" width="480" height="300" rx="6" fill="#fff" stroke="#A16207" stroke-width="10"/>
+        <rect x="590" y="100" width="420" height="200" fill="#E7E5E4"/><text x="800" y="210" font-size="26" text-anchor="middle" font-family="Inter" fill="#57534E">(photo: mayor cutting a ribbon)</text>
+        <rect x="700" y="320" width="200" height="34" rx="4" fill="#DC2626"/>${T(800, 344, 18, '#fff', 'OPENED 2019 · CLOSED 2019')}
+        <rect x="1250" y="110" width="230" height="260" rx="6" fill="#78350F"/>${[0, 1, 2].map((i) => `<rect x="1270" y="${130 + i * 80}" width="190" height="60" fill="#92400E"/>`).join('')}
+        ${FLOOR}<rect x="460" y="540" width="680" height="34" rx="8" fill="#7C2D12"/><rect x="490" y="574" width="24" height="150" fill="#57270B"/><rect x="1086" y="574" width="24" height="150" fill="#57270B"/>
+        <rect x="770" y="500" width="60" height="44" rx="4" fill="#111827"/>`),
+    council_chamber: SVG('#EDE9FE', `${FLAG(80)}${FLAG(1390)}
+        <rect x="520" y="60" width="560" height="110" rx="8" fill="#4C1D95"/>${T(800, 105, 30, '#F5F3FF', 'TOWN COUNCIL')}${T(800, 145, 22, '#DDD6FE', 'Extraordinary session')}
+        <rect x="300" y="250" width="1000" height="40" rx="6" fill="#6D28D9"/>
+        ${[0, 1, 2, 3, 4].map((i) => `<rect x="${340 + i * 190}" y="210" width="150" height="34" rx="4" fill="#fff"/><text x="${415 + i * 190}" y="233" font-size="16" text-anchor="middle" font-family="Inter" fill="#4C1D95">${['MAYOR', 'CLERK', 'COUNCIL', 'COUNCIL', 'DEPUTY'][i]}</text>`).join('')}
+        <rect x="1180" y="330" width="90" height="20" rx="6" fill="#78350F"/><rect x="1215" y="300" width="20" height="40" rx="4" fill="#78350F"/>
+        ${FLOOR}`),
+    notice_board: SVG('#E7E5E4', `<rect x="300" y="60" width="1000" height="560" rx="12" fill="#92400E"/><rect x="330" y="90" width="940" height="500" fill="#D6D3D1"/>
+        <rect x="330" y="90" width="940" height="500" fill="#E0F2FE" opacity=".35"/>
+        ${[[360, 120, 260, 200, '#FEF9C3'], [660, 110, 280, 170, '#fff'], [980, 130, 250, 220, '#FDE68A'], [380, 350, 300, 200, '#fff'], [1000, 380, 230, 180, '#FEF9C3']].map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#A8A29E" stroke-width="2"/><circle cx="${x + w / 2}" cy="${y + 10}" r="7" fill="#DC2626"/>${[0, 1, 2, 3, 4].map((l) => `<rect x="${x + 20}" y="${y + 40 + l * 26}" width="${w - 40}" height="6" fill="#D6D3D1"/>`).join('')}`).join('')}
+        <rect x="1180" y="570" width="80" height="44" rx="6" fill="#57534E"/>${T(1220, 600, 18, '#FDE68A', 'LOCKED')}`),
+    town_hall_entrance: SVG('#DBEAFE', `<rect x="380" y="60" width="840" height="410" fill="#E7E5E4" stroke="#A8A29E" stroke-width="6"/>
+        <polygon points="360,70 800,10 1240,70" fill="#A8A29E"/>${T(800, 120, 34, '#44403C', 'TOWN HALL')}
+        ${[0, 1, 2, 3].map((i) => `<rect x="${420 + i * 210}" y="150" width="30" height="320" fill="#D6D3D1"/>`).join('')}
+        <rect x="690" y="250" width="220" height="220" fill="#78350F"/><rect x="705" y="265" width="190" height="200" fill="#92400E"/>
+        <rect x="720" y="280" width="160" height="110" fill="#fff" stroke="#DC2626" stroke-width="4"/>
+        <text x="800" y="318" font-size="20" text-anchor="middle" font-family="Inter" font-weight="800" fill="#DC2626">NOTICE</text>
+        <text id="slide-sub" x="800" y="350" font-size="13" text-anchor="middle" font-family="Inter" font-weight="700" fill="#111">New procedure in force</text>
+        <rect x="0" y="470" width="1600" height="430" fill="#A8A29E"/>
+        ${[...Array(18)].map((_, i) => `<circle cx="${40 + i * 30}" cy="${400 - (i % 3) * 6}" r="14" fill="${['#64748B', '#334155', '#78716C'][i % 3]}"/><rect x="${28 + i * 30}" y="${414 - (i % 3) * 6}" width="24" height="56" rx="8" fill="${['#64748B', '#334155', '#78716C'][i % 3]}"/>`).join('')}
+        ${[...Array(10)].map((_, i) => `<circle cx="${1240 + i * 34}" cy="${405 - (i % 2) * 5}" r="14" fill="#475569"/><rect x="${1228 + i * 34}" y="${419 - (i % 2) * 5}" width="24" height="51" rx="8" fill="#475569"/>`).join('')}
+        ${FIRE}`),
+    council_session: SVG('#EDE9FE', `<rect x="420" y="40" width="760" height="300" rx="8" fill="#fff" stroke="#6D28D9" stroke-width="6"/>
+        ${T(800, 100, 30, '#4C1D95', 'PUBLIC SESSION')}<text id="slide-sub" x="800" y="190" font-size="34" text-anchor="middle" font-family="Inter" font-weight="700" fill="#111">New procedure in force</text>
+        <text x="800" y="290" font-size="20" text-anchor="middle" font-family="Inter" fill="#6B7280">(read out loud, all 31 articles)</text>
+        ${[...Array(14)].map((_, i) => `<circle cx="${80 + i * 105}" cy="400" r="20" fill="#A78BFA"/><rect x="${64 + i * 105}" y="420" width="32" height="50" rx="10" fill="#A78BFA"/>`).join('')}
+        ${ALARM}${FLOOR}${FIRE}`),
+  });
+
+  const DEFAULT_SET = { 1: 'office', 2: 'meeting_room', 3: 'inbox', 4: 'helpdesk', 5: 'all_hands' };
+
+  // ---- voice (browser text-to-speech, off by default) ---------------------------------
+  const canSpeak = 'speechSynthesis' in window;
+  if (canSpeak) { voices = speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => { voices = speechSynthesis.getVoices(); }; }
+  $('sound').hidden = !canSpeak;
+  $('sound').onclick = (e) => {
+    soundOn = !soundOn; e.target.setAttribute('aria-pressed', String(soundOn));
+    e.target.textContent = soundOn ? 'Sound: on' : 'Sound: off';
+    if (!soundOn && canSpeak) speechSynthesis.cancel();
+  };
+  $('captions').onclick = (e) => {
+    const enabled = $('cinema').classList.toggle('show-subtitles');
+    e.target.setAttribute('aria-pressed', String(enabled));
+    e.target.textContent = enabled ? 'Subtitles: on' : 'Subtitles: off';
+  };
+  $('faster').onclick = (e) => {
+    speed = speed === 1 ? 2 : 1; e.target.setAttribute('aria-pressed', String(speed === 2));
+    e.target.textContent = `Speed: ${speed}×`;
+  };
+
+  function speak(slug, text, force = false) {
+    if ((!soundOn && !force) || !canSpeak) return null;
+    const spoken = text
+      .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu, '')   // emoji, skin tones, joiners
+      .replace(/[@#*_~`|<>{}\[\]]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    if (!spoken) return null;
+    const u = new SpeechSynthesisUtterance(spoken);
+    // Prefer natural-sounding English voices (Google / Microsoft "Natural" / Apple premium), then any English
+    const en = voices.filter((v) => /^en/i.test(v.lang));
+    const good = en.filter((v) => /natural|neural|google|premium|enhanced|samantha|daniel|aria|jenny|guy/i.test(v.name));
+    const pool = good.length >= 2 ? good : en;
+    // Each character in this film gets its own slot, in order of appearance, so two characters never share
+    // a voice by hash collision. Phones often have a single English voice (and Android may ignore u.voice):
+    // once voices run out, pitch and pace carry the difference, with clearly separated steps.
+    if (!voiceSlots.has(slug)) voiceSlots.set(slug, voiceSlots.size);
+    const slot = voiceSlots.get(slug);
+    if (pool.length) u.voice = pool[slot % pool.length];
+    const reused = Math.floor(slot / Math.max(pool.length, 1));
+    const PITCH = [1, 0.7, 1.35, 0.85, 1.2, 0.6, 1.5];
+    const PACE = [1, 0.92, 1.08, 0.96, 1.12, 0.9, 1.05];
+    const step = pool.length > 1 ? reused : slot;
+    u.pitch = PITCH[step % PITCH.length];
+    u.rate = PACE[step % PACE.length] * (speed === 2 ? 1.35 : 1);
+    return new Promise((res) => { u.onend = res; u.onerror = res; speechSynthesis.speak(u); });
+  }
+
+  // ---- staging ----------------------------------------------------------------------
+  let actors = {};
+  const voiceSlots = new Map();   // character -> voice slot, per film
+
+  async function titleCard(n, slug, setName) {
+    $('tc-scene').textContent = `SCENE ${n}`;
+    $('tc-slug').textContent = slug;
+    $('title-card').classList.add('show');
+    await sleep(1500 / speed);
+    clearDialogue(); stage.classList.remove('dimmed');
+    bg.innerHTML = SETS[setName] || SETS[DEFAULT_SET[n]];   // static, authored above
+    overlay.replaceChildren();
+    $('fx').replaceChildren();
+    $('title-card').classList.remove('show');
+    await sleep(400 / speed);
+  }
+
+  function placeActors(slugs) {
+    actors = {};
+    actorsEl.replaceChildren();
+    const n = slugs.length, scale = n > 6 ? 0.72 : n > 4 ? 0.82 : 1;
+    slugs.forEach((slug, i) => {
+      const role = slug === 'you' ? 'you' : slug === 'customer' ? 'guest' : (people[slug] && people[slug].role) || 'manager';
+      const left = n === 1 ? 50 : 9 + i * (82 / (n - 1));
+      const a = el('div', { class: 'actor enter', style: `left:${left}%;width:${13 * scale}%;animation-delay:${i * 0.15}s` });
+      a.innerHTML = figure(slug, role);   // our own SVG; slug only feeds the colour hash
+      a.append(el('div', { class: 'tag' }, short(slug)));
+      actorsEl.append(a);
+      actors[slug] = { node: a, left };
+    });
+  }
+
+  function clearDialogue() {
+    const zone = $('dialogue-zone');
+    zone.replaceChildren();
+    zone.hidden = true;
+    $('cinema').classList.remove('dialogue-active');
+  }
+
+  // a comedian's pause: silence, the camera pushes in, everyone just looks
+  async function beat() {
+    clearDialogue();
+    subtitle.textContent = '…';
+    scriptEl.append(el('div', { style: 'margin-bottom:8px;color:#94A3B8;font-style:italic' }, '(beat)'));
+    actorsEl.classList.add('beat');
+    await sleep(1500 / speed);
+    actorsEl.classList.remove('beat');
+  }
+
+  async function say(slug, text, action) {
+    const actor = actors[slug];
+    if (!actor) return;
+    clearDialogue();
+    actor.node.classList.add('talking');
+    const zone = $('dialogue-zone');
+    zone.replaceChildren(el('span', {class:'speaker'}, short(slug)),
+      ...(action ? [el('span', {class:'act'}, `(${action})`)] : []),
+      el('span', {class:'words'}, text));
+    zone.style.setProperty('--speaker-x', `${actor.left}%`);
+    zone.hidden = false;
+    $('cinema').classList.add('dialogue-active');
+
+    subtitle.replaceChildren(el('b', {}, short(slug) + ': '), text);
+    scriptEl.append(el('div', { style: 'margin-bottom:8px' }, el('strong', {}, short(slug).toUpperCase()), action ? ` (${action})` : '', el('br'), text));
+
+    const voice = speak(slug, text);
+    const readingTime = (900 + text.length * 42) / speed;
+    await Promise.all([
+      sleep(readingTime),
+      voice ? Promise.race([voice, sleep(9000 + text.length * 120)]) : Promise.resolve(),
+    ]);
+    actor.node.classList.remove('talking');
+  }
+
+  function showMinutes(m, label = 'Meeting minutes', stampText = 'APPROVED') {
+    const doc = el('div', { class: 'doc' },
+      el('div', { style: 'font-size:.75em;font-weight:700;color:#6B7280;letter-spacing:.08em;text-transform:uppercase' }, label),
+      el('h4', {}, m.title),
+      el('ul', {}, ...m.decisions.map((d) => el('li', {}, d))),
+      ...(m.action_items.length ? [el('div', { style: 'font-weight:700' }, 'Action items'),
+        el('ul', {}, ...m.action_items.map((a) => el('li', {}, el('b', {}, short(a.owner) + ': '), a.item)))] : []),
+      el('div', { class: 'stamp' }, stampText));
+    overlay.replaceChildren(doc);
+    scriptEl.append(el('div', { style: 'margin:8px 0 12px;color:#FCD34D' }, `MINUTES: ${m.title}. ${m.decisions.join(' · ')}`));
+  }
+
+  function credits(cast) {
+    const names = [cast.manager, ...cast.meeting, ...cast.technicians].map(short);
+    const townHall = cast.domain === 'public';
+    const rows = townHall ? [['Directed by', 'ManagerGPT'], ['Starring', names.join(' · ')], ['And', 'You, holding ticket 047'],
+      ['Screenplay', 'Your request, as registered'], ['Legal basis', 'Art. 14, paragraph 3, point b'],
+      ['Produced by', 'The Department of Forms'], ['Filmed at', 'Counter 3 (closed)'], ['', 'No citizens were harmed in the making of this film. Several queues were.']]
+      : [['Directed by', 'ManagerGPT'], ['Starring', names.join(' · ')], ['And', 'You, as the person who asked'],
+      ['Screenplay', 'Your question, edited by leadership'], ['Expert advice', 'Whoever was free at 2 PM'],
+      ['Produced by', 'Budget Cuts'], ['Filmed in', 'Meeting Room 4B'], ['', 'No managers were harmed in the making of this film.']];
+    const roll = $('roll-text');
+    roll.replaceChildren(el('div', { style: "font:700 clamp(22px,4vw,40px) 'Space Grotesk';margin:0 0 28px" }, 'THE END'),
+      ...rows.map(([k, v]) => el('div', {}, el('div', { class: 'k' }, k), el('div', { class: 'v' }, v))));
+    const c = $('credits');
+    c.classList.remove('show'); void c.offsetWidth;
+    c.style.setProperty('--from', `${stage.clientHeight}px`);
+    requestAnimationFrame(() => {
+      c.style.setProperty('--to', `${-roll.scrollHeight}px`);
+      c.classList.add('show');
+    });
+  }
+
+  async function fetchScene(body) {
+    const r = await fetch(API + '/api/film/scene', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const err = new Error(data.error || 'The film crew is on strike. Try again later.'); err.code = data.code; err.detail = data.detail; err.noticeTitle = data.title; throw err; }
+    return data;
+  }
+
+  // what rains on the all-hands stage, picked by the writers to match the disaster
+  function chaos(kind) {
+    const fx = $('fx');
+    if (kind === 'lights_out') { stage.classList.add('dimmed'); return; }
+    if (kind === 'paper_stack' || kind === 'clock_jump') {
+      fx.append(el('div', {class:'visual-prop', 'aria-hidden':'true'}, kind === 'paper_stack' ? '📚 📚 📚' : '🕘 → 🕕')); return;
+    }
+    if (kind === 'fire') {
+      const f = bg.querySelector('#fire'), a = bg.querySelector('#alarm');
+      if (f) f.style.opacity = '1'; if (a) a.style.opacity = '1';
+      return;
+    }
+    if (!kind) return;
+    const cls = { calendar_storm: 'cal', ticket_avalanche: 'ticket', paper_storm: 'paper', confetti: 'confetti' }[kind] || 'cal';
+    const colours = ['#EF4444', '#F59E0B', '#22C55E', '#3B82F6', '#A855F7', '#EC4899'];
+    const n = cls === 'confetti' ? 60 : 22;
+    for (let i = 0; i < n; i++) {
+      const d = el('div', { class: `fall ${cls}` });
+      d.style.left = `${Math.random() * 96}%`;
+      d.style.setProperty('--d', `${2.6 + Math.random() * 3}s`);
+      d.style.setProperty('--delay', `${-Math.random() * 5}s`);
+      d.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
+      if (cls === 'confetti') d.style.background = colours[i % colours.length];
+      fx.append(d);
+    }
+  }
+
+  // ---- the player: plays a live film or a shared one ----------------------------------
+  let busy = false;
+  const formatLabels = {auto:'Escalate creatively', quick:'Roast me', sketch:'Make a sketch', sitcom:'Roll the cameras'};
+  function selectedFormat() { return document.querySelector('input[name="production-format"]:checked')?.value || 'auto'; }
+  function updateRollLabel() { if (!busy) rollBtn.textContent = formatLabels[selectedFormat()] || formatLabels.auto; }
+  $('production-format').addEventListener('change', updateRollLabel);
+  updateRollLabel();
+  let pendingGeneration = null;
+
+  async function playFilm(question, getScene, { shared = null, film: sharedFilm = null } = {}) {
+    if (busy) return;
+    busy = true;
+    rollBtn.disabled = true; rollBtn.textContent = shared ? 'Playing…' : 'Filming…';
+    $('cinema').style.display = 'block'; $('after').style.display = 'none';
+    $('credits').classList.remove('show'); voiceSlots.clear(); scriptEl.replaceChildren(); subtitle.textContent = '';
+    clearDialogue(); stage.classList.remove('dimmed'); actorsEl.replaceChildren(); overlay.replaceChildren(); $('fx').replaceChildren(); $('backup-tag').style.display = 'none';
+    stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    const shot = [];
+    let total = sharedFilm?.scenes?.length || 5, bundleSig = null;          // full scenes (with signatures) for sharing
+    const film = { redact: [] };
+    let post = null, cast = null;
+    try {
+      $('tc-scene').textContent = 'MANAGERGPT: THE MOVIE'; $('tc-slug').textContent = shared ? 'Now playing' : 'Rolling…';
+      $('title-card').classList.add('show');
+      let pending = Promise.all([getScene(1, [], null), sleep(1500)]).then(([data]) => data);
+      for (let n = 1; n <= total; n++) {
+        const data = await pending;
+        if (n === 1) { total = data.total || total; bundleSig = data.bundle_sig || null; }
+        cast = data.cast;
+        if (n === 1 && !shared && data.question) {        // real names and personal data are gone from here on
+          question = data.question; film.redact = data.redact_keys || []; film.refused = !!data.writers_refused;
+          film.plan = data.plan || null;          // the writers' plan for the whole film (never shown)
+          film.planSig = data.plan_sig || null;
+        }
+        mergePeople(data.people);
+        shot.push(data);
+        const previous = shot.slice();     // signed scenes, exactly as the server wrote them
+        if (n < total) { pending = getScene(n + 1, previous, cast, { question, redact_keys: film.redact, writers_refused: film.refused, plan: film.plan, plan_sig: film.planSig }); pending.catch(() => {}); }   // shoot ahead while this one plays
+
+        await titleCard(n, data.slugline, data.set);
+        $('backup-tag').style.display = data.source === 'llm' ? 'none' : 'block';
+        $('backup-tag').textContent = `Backup script: ${data.fallback_reason || "the AI writers didn't answer"}`;
+        if (data.slide) { const t = bg.querySelector('#slide-sub'); if (t) t.textContent = data.slide; }
+        const present = [...new Set([...(n === 1 ? ['you'] : []), ...data.lines.map(line => line.speaker)])];
+        // Consistent left-to-right order within the film, independent of who speaks first.
+        const order = ['you', cast.manager, ...(cast.meeting || []), ...(cast.technicians || []), 'customer'];
+        placeActors([...order.filter(slug => present.includes(slug)), ...present.filter(slug => !order.includes(slug))]);
+        scriptEl.append(el('div', { style: 'margin:14px 0 8px;font-weight:700' }, `SCENE ${n}. ${data.slugline}`));
+        await sleep(1000 / speed);
+        if (n === 1) await say('you', question, data.you_action || 'knocks on the open door');
+        const chaosAt = Math.min(2, data.lines.length - 1);
+        for (const [i, line] of data.lines.entries()) {
+          if (data.visual && i === chaosAt) chaos(data.visual);
+          if (line.beat) await beat();
+          await say(line.speaker, line.text, line.action);
+        }
+        if (data.minutes) {
+          clearDialogue();
+          showMinutes(data.minutes, data.doc_label, data.stamp);
+          subtitle.textContent = data.minutes.title;
+          await sleep(5000 / speed);
+        }
+        if (data.postmortem) post = data.postmortem;
+      }
+      clearDialogue();
+      const ending = shot[shot.length-1]?.ending;
+      if (ending) {
+        overlay.replaceChildren(el('div', { class: 'banner' }, ending.banner));
+        subtitle.textContent = ending.tagline || '';
+        await sleep(2000 / speed);
+      } else {
+        await sleep(1000 / speed);
+      }
+      overlay.replaceChildren();
+      $('fx').replaceChildren();
+      credits(cast);
+      const private_ = !shared && shot[0] && shot[0].shareable === false;
+      afterCard(question, post, shared || private_ ? null : { question, cast, scenes: shot, bundle_sig: bundleSig }, shared, sharedFilm,
+                private_ ? (shot[0].share_note || 'it needs a second look') : null);
+      if (!shared) { qInput.value = ''; pendingGeneration = null; }
+    } catch (err) {
+      if (err.code && err.code !== 'generation_in_progress') pendingGeneration = null;
+      $('title-card').classList.remove('show');
+      if (err.code === 'out_of_office' || err.code === 'production_paused' || err.code === 'turnstile') {
+        if (!shot.length) $('cinema').style.display = 'none';
+        note([err.noticeTitle, err.message, err.detail, shot.length ? 'Production suspended; completed scenes are retained above, but this unfinished film cannot be published.' : ''].filter(Boolean).join(' — '));
+        $('form-note').scrollIntoView({behavior:'smooth',block:'nearest'});
+      } else {
+        subtitle.replaceChildren(el('b', {}, 'CUT! '), err.message);
+      }
+    } finally {
+      clearDialogue(); stage.classList.remove('dimmed');
+      busy = false;
+      rollBtn.disabled = false; updateRollLabel();
+    }
+  }
+
+  function note(text) {
+    const n = $('form-note');
+    n.textContent = text || '';
+    n.style.display = text ? 'block' : 'none';
+  }
+
+  // ---- Cloudflare Turnstile (only when the server publishes a site key) ----------------
+  const siteKeyMeta = document.querySelector('meta[name="rym-turnstile"]');
+  let turnstileId = null;
+  if (siteKeyMeta) {
+    $('turnstile-box').style.display = 'block';
+    const mount = () => {
+      if (!window.turnstile) return setTimeout(mount, 300);
+      turnstileId = window.turnstile.render('#turnstile-box', { sitekey: siteKeyMeta.content, theme: 'dark' });
+    };
+    mount();
+  }
+
+  $('film-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const question = qInput.value.trim();
+    if (!question) return;
+    let token;
+    if (siteKeyMeta) {
+      token = window.turnstile && turnstileId !== null ? window.turnstile.getResponse(turnstileId) : '';
+      if (!token) { note('Please complete the quick human check first.'); return; }
+    }
+    note('');
+    const format = selectedFormat();
+    if (!window.crypto?.randomUUID) { note('A secure browser is needed to start a private film.'); return; }
+    const intent = JSON.stringify([question, format, selected || null, workplace]);
+    if (!pendingGeneration || pendingGeneration.intent !== intent) {
+      pendingGeneration = { intent, requestId: window.crypto.randomUUID() };
+    }
+    const requestId = pendingGeneration.requestId;
+    let shortResult;
+    const getShort = async (n) => {
+      if (!shortResult) {
+        const r = await fetch(API + '/api/film/short', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,format,manager:selected || undefined,workplace,turnstile:token,request_id:requestId})});
+        const data = await r.json().catch(()=>({}));
+        if (!r.ok) { const err = new Error(data.error || 'Production suspended.'); err.code=data.code; err.detail=data.detail; err.noticeTitle=data.title; throw err; }
+        shortResult=data;
+      }
+      return {...shortResult.scenes[n-1],bundle_sig:shortResult.bundle_sig};
+    };
+    playFilm(question, format !== 'sitcom' ? getShort : (n, previous, cast, film) => fetchScene(
+      n === 1 ? { question, scene: 1, manager: selected || undefined, workplace, previous: [], turnstile: token, request_id: requestId }
+              : { question: film.question, redact_keys: film.redact_keys, writers_refused: film.writers_refused, plan: film.plan, plan_sig: film.plan_sig, scene: n, cast, previous }))
+      .finally(() => { if (siteKeyMeta && window.turnstile && turnstileId !== null) window.turnstile.reset(turnstileId); });
+  });
+
+  // ---- gallery: trending (by votes, shares, views), hall of fame, featured. Free to watch. ----
+  const TABS = [['trending', 'Trending this week'], ['hall', 'Hall of Fame'], ['featured', "Director's picks"]];
+  const galleryData = {};
+  function galleryCard(f) {
+    return el('a', {
+      href: `/film/${f.id}`,
+      style: 'display:flex;flex-direction:column;gap:10px;text-decoration:none;color:#F8FAFC;background:#111827;border:1px solid #1F2937;border-radius:16px;padding:20px',
+    },
+      el('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.14em;color:#FCD34D;text-transform:uppercase' }, `😂 ${f.votes || 0} · ${f.views || 0} views`),
+      el('span', { style: "font:700 19px/1.35 'Space Grotesk',sans-serif" }, `“${f.question.length > 110 ? f.question.slice(0, 107) + '…' : f.question}”`),
+      el('span', { style: 'font-size:14px;color:#94A3B8' }, `Starring ${f.manager || 'a manager'}`),
+      ...(f.ending ? [el('span', { style: 'align-self:flex-start;font-size:12px;font-weight:800;background:#DC2626;color:#fff;padding:4px 10px;border-radius:6px' }, f.ending)] : []),
+      el('span', { style: 'margin-top:auto;font-weight:600;color:#FCD34D' }, 'Watch the film →'));
+  }
+  function showTab(key) {
+    $('gallery-tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === key)));
+    $('gallery-tabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === key)));
+    $('gallery-grid').replaceChildren(...galleryData[key].map(galleryCard));
+  }
+  Promise.all(TABS.map(([key]) => fetch(API + `/api/gallery?tab=${key}`).then((r) => r.json()).catch(() => [])))
+    .then((lists) => {
+      const available = TABS.filter(([key], i) => Array.isArray(lists[i]) && lists[i].length && (galleryData[key] = lists[i]));
+      if (!available.length) return;
+      $('gallery-tabs').replaceChildren(...available.map(([key, label]) => {
+        const b = el('button', { type: 'button', class: 'chip', role: 'tab', 'data-tab': key }, label);
+        b.onclick = () => showTab(key);
+        return b;
+      }));
+      showTab(available[0][0]);
+      $('gallery').style.display = 'block';
+    });
+
+  // ---- behind the scenes: a looping, scroll-triggered explainer -----------------------------
+  (function behindTheScenes() {
+    const root = $('bts');
+    if (!root) return;
+    const steps = [...root.querySelectorAll('.bts-step')], arrows = [...root.querySelectorAll('.bts-arrow')];
+    const castSlugs = [['escalator', 'manager'], ['meeting-multiplier', 'manager'], ['kpi-alchemist', 'manager'],
+      ['reorganiser', 'manager'], ['l1-oracle', 'technician'], ['senior-on-notice', 'technician']];
+    $('bts-cast').replaceChildren(...castSlugs.map(([slug, role]) => { const d = el('div'); d.innerHTML = figure(slug, role); return d; }));
+    const scenes = [...$('bts-scenes').children], lines = [...$('bts-screen').children], cast = [...$('bts-cast').children];
+    const question = 'Can we get budget to fix the backups?';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let running = false, token = 0;
+
+    function reset() {
+      steps.concat(arrows).forEach((x) => x.classList.remove('on'));
+      cast.forEach((x) => x.classList.remove('pop')); lines.forEach((x) => x.classList.remove('pop'));
+      scenes.forEach((x) => x.classList.remove('done')); $('bts-q').textContent = '';
+    }
+    function finalState() {
+      steps.concat(arrows).forEach((x) => x.classList.add('on'));
+      cast.forEach((x) => x.classList.add('pop')); lines.forEach((x) => x.classList.add('pop'));
+      scenes.forEach((x) => x.classList.add('done')); $('bts-q').textContent = question;
+    }
+    async function play() {
+      const me = ++token;
+      const live = () => me === token && running;
+      while (live()) {
+        reset();
+        steps[0].classList.add('on');
+        for (let i = 1; i <= question.length && live(); i++) { $('bts-q').textContent = question.slice(0, i); await sleep(45); }
+        await sleep(500); if (!live()) return;
+        arrows[0].classList.add('on'); steps[1].classList.add('on');
+        for (const c of cast) { if (!live()) return; c.classList.add('pop'); await sleep(260); }
+        await sleep(400); if (!live()) return;
+        arrows[1].classList.add('on'); steps[2].classList.add('on');
+        for (const sc of scenes) { if (!live()) return; sc.classList.add('done'); await sleep(1100); }
+        arrows[2].classList.add('on'); steps[3].classList.add('on');
+        for (const l of lines) { if (!live()) return; l.classList.add('pop'); await sleep(700); }
+        await sleep(2600);
+      }
+    }
+    if (reduced || !('IntersectionObserver' in window)) { finalState(); return; }
+    new IntersectionObserver((entries) => {
+      const visible = entries.some((e) => e.isIntersecting);
+      if (visible && !running) { running = true; play(); }
+      if (!visible && running) { running = false; token++; }
+    }, { threshold: 0.35 }).observe(root);
+  })();
+
+
+  // ---- the 45-min demo: a pre-written parody (no AI calls, no tokens) ----------------
+  (function demo45() {
+    const dlg = $('d45'), open = $('open-45');
+    if (!dlg || !open || typeof dlg.showModal !== 'function') return;
+    const board = $('d45-board'), bubble = $('d45-bubble'), fig = $('d45-fig'), nameEl = $('d45-name');
+    const clock = $('d45-clock'), timeEl = $('d45-time'), fill = $('d45-fill'), playBtn = $('d45-play');
+    const ROBOT = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="14" width="44" height="36" rx="10" fill="#1E293B" stroke="#FCD34D" stroke-width="3"/><circle cx="25" cy="31" r="4" fill="#FCD34D"/><circle cx="39" cy="31" r="4" fill="#FCD34D"/><rect x="24" y="40" width="16" height="3" rx="1.5" fill="#FCD34D"/><line x1="32" y1="6" x2="32" y2="14" stroke="#FCD34D" stroke-width="3"/><circle cx="32" cy="5" r="3" fill="#F97316"/></svg>';
+    const CAST = {
+      boss: ['ai-visionary', 'manager', 'Your manager'],
+      dev: ['senior-on-notice', 'technician', 'The one who reads things'],
+    };
+    const TOTAL = 52;               // real seconds; the player pretends it is 45:00
+    let token = 0, paused = false, elapsed = 0, ticker = null, who = null;
+    let voiceOn = 'speechSynthesis' in window || 'AudioContext' in window, talking = Promise.resolve();
+    const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); talking = Promise.resolve(); };
+
+    const mmss = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    function tick() {
+      if (paused) return;
+      elapsed = Math.min(TOTAL, elapsed + 0.25);
+      timeEl.textContent = `${mmss(elapsed * 2700 / TOTAL)} / 45:00`;
+      fill.style.width = `${(elapsed / TOTAL) * 100}%`;
+    }
+    // sleep that respects pause and cancellation
+    async function wait(ms, me) {
+      let left = ms;
+      while (left > 0) {
+        if (me !== token) throw new Error('stop');
+        await sleep(100);
+        if (!paused) left -= 100;
+      }
+      if (me !== token) throw new Error('stop');
+    }
+    function actor(key) {
+      if (who === key) return;
+      who = key;
+      const [slug, role, label] = CAST[key];
+      fig.innerHTML = figure(slug, role);
+      nameEl.textContent = label;
+    }
+    async function say(key, text, me) {
+      if (me !== undefined) {           // never talk over the previous line (max 8 s, pause-aware)
+        let done = false; talking.then(() => { done = true; });
+        for (let t = 0; !done && t < 8000; t += paused ? 0 : 100) { await sleep(100); if (me !== token) throw new Error('stop'); }
+        if (me !== token) throw new Error('stop');
+      }
+      actor(key);
+      bubble.classList.remove('on'); void bubble.offsetWidth;
+      bubble.textContent = text; bubble.classList.add('on');
+      talking = (voiceOn && speak(CAST[key][0], text, true)) || Promise.resolve();
+    }
+    // tiny synthesized sound effects (Web Audio, no files)
+    let ac = null;
+    function sfx(kind) {
+      if (!voiceOn) return;
+      try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const t = ac.currentTime;
+        const tone = (type, f0, f1, dur, vol, at = 0) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = type; o.frequency.setValueAtTime(f0, t + at); o.frequency.exponentialRampToValueAtTime(f1, t + at + dur);
+          g.gain.setValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+          o.connect(g); g.connect(ac.destination); o.start(t + at); o.stop(t + at + dur + 0.02);
+        };
+        ({
+          type: () => tone('square', 1700 + Math.random() * 400, 1500, 0.025, 0.025),
+          ding: () => { tone('sine', 1046, 1040, 0.5, 0.12); tone('sine', 1568, 1560, 0.6, 0.08, 0.09); },
+          send: () => tone('sawtooth', 250, 1600, 0.28, 0.04),
+          stamp: () => { tone('sine', 140, 40, 0.35, 0.7); tone('square', 90, 50, 0.08, 0.15); },
+          pen: () => tone('triangle', 900, 1300, 0.08, 0.06),
+          sad: () => [392, 370, 349, 294].forEach((f, i) => tone('triangle', f, f * (i === 3 ? 0.94 : 0.99), i === 3 ? 0.9 : 0.32, 0.12, i * 0.34)),
+        })[kind]();
+      } catch (e) { /* no audio: fine */ }
+    }
+    const card = (cls, ...kids) => el('div', { class: 'd45-card ' + cls }, ...kids);
+    const show = (...nodes) => board.replaceChildren(...nodes);
+    function robot(text) { const d = card('d45-ai'); d.innerHTML = ROBOT; d.append(el('span', { class: 'd45-dots' }, text)); return d; }
+    function stamp(node, text) { node.append(el('div', { class: 'd45-stamp' }, ...text.split('\n').flatMap((t, i) => (i ? [el('br'), t] : [t])))); }
+
+    async function film(me) {
+      // 1. the ask
+      clock.textContent = '09:00'; clock.classList.remove('late');
+      await say('boss', 'AI, write our AI strategy. Make it sound strategic.', me);
+      const prompt = card('d45-prompt', '');
+      show(prompt);
+      const ask = 'write ai strategy. strategic. 80 pages. need it in 5 min';
+      for (let i = 1; i <= ask.length; i++) { prompt.textContent = ask.slice(0, i); if (i % 2) sfx('type'); await wait(40, me); }
+      await wait(500, me);
+      board.append(robot('Generating synergy'));
+      await wait(2200, me);
+
+      // 2. the document
+      clock.textContent = '09:01';
+      const count = el('span', { class: 'd45-big' }, '1');
+      const doc = card('d45-doc', el('div', { class: 'd45-stack' }, el('i'), el('i'), el('i')),
+        el('div', {}, el('div', { style: 'font-weight:700' }, 'AI_Strategy_FINAL_v7_reallyfinal.docx'), count, ' pages',
+          el('div', {}, el('span', { class: 'd45-tag' }, 'written in 6 seconds'), el('span', { class: 'd45-tag red' }, 'read by the manager: 0 pages'))));
+      show(doc);
+      for (let n = 1; n <= 84; n += 3) { count.textContent = String(Math.min(n, 84)); await wait(35, me); }
+      count.textContent = '84'; sfx('ding');
+      await say('boss', 'Wow. 84 pages. It looks very... thorough.', me);
+      await wait(3200, me);
+
+      // 3. forward it
+      clock.textContent = '09:02';
+      await say('boss', 'No time to read it. Forwarding.', me);
+      const mail = card('d45-mail',
+        el('div', {}, el('b', {}, 'To:'), 'Whole team'),
+        el('div', {}, el('b', {}, 'Subject:'), 'Fwd: Fwd: AI Strategy (URGENT)'),
+        el('div', { style: 'margin-top:8px' }, 'Team, please implement by Friday. Thx'),
+        el('div', { style: 'color:#64748B;font-size:.85em;margin-top:4px' }, 'Sent from my phone, between two meetings'));
+      show(mail); sfx('send');
+      await wait(1600, me);
+      stamp(mail, 'APPROVED\n(not read)'); sfx('stamp');
+      await wait(2600, me);
+
+      // 4. someone actually reads it
+      clock.textContent = '23:47'; clock.classList.add('late');
+      await say('dev', 'Somebody has to actually read this. Fine. Me.', me);
+      const hl = (txt, note) => el('div', { class: 'd45-hl' }, el('mark', {}, txt), el('em', {}, note));
+      const lines = [
+        hl('Step 4: unlock synergies across [COMPANY NAME].', 'which company?'),
+        hl('Migrate everything to the cloud region we bought in 2027.', 'it is 2026'),
+        hl('As an AI language model, I cannot see your systems.', 'left in. page 12.'),
+        hl('Budget: see Appendix Q.', 'there is no Appendix Q'),
+      ];
+      show(el('div', { class: 'd45-page' }, el('small', {}, 'AI_Strategy_FINAL_v7.docx · reading page 37 of 84'), ...lines));
+      await wait(1800, me);
+      for (const l of lines) { l.classList.add('on'); sfx('pen'); await wait(1500, me); }
+      await say('dev', 'Did anyone... actually read this?', me);
+      await wait(2800, me);
+
+      // 5. the loop
+      clock.textContent = '09:00'; clock.classList.remove('late');
+      await say('boss', 'Too long. Ask AI to summarise it.', me);
+      const loop = card('d45-loop', el('span', { class: 'd45-big' }, '84 pages'), el('span', { class: 'd45-arrow' }, '→ AI →'));
+      show(loop, robot('Summarising'));
+      await wait(1800, me);
+      sfx('ding'); loop.append(el('span', {}, '• Do AI  • Be agile  • Synergy'));
+      await wait(2000, me);
+      await say('boss', 'Too short. Doesn\'t look strategic. Ask AI to expand it.', me);
+      await wait(1600, me);
+      loop.append(el('span', { class: 'd45-arrow' }, '→ AI →'), el('span', { class: 'd45-big' }, '112 pages'));
+      board.lastChild.replaceWith(card('', el('span', { class: 'd45-tag red' }, 'v8: summary of the expansion of the summary'), el('span', { class: 'd45-tag red' }, 'pages read: still 0')));
+      await wait(3400, me);
+
+      // 6. who actually read it
+      await say('dev', 'Let\'s check who read it.', me);
+      const rows = [['AI wrote it', 100, '#2F5BFF', '6 sec'], ['Manager read it', 0, '#DC2626', '0 pages'], ['Engineer read it', 100, '#16A34A', 'at 23:47, unpaid']];
+      const bars = rows.map(([, , c]) => el('div', { style: `background:${c}` }));
+      show(card('d45-meter', ...rows.flatMap(([label, , , note], i) => [el('b', {}, label), el('div', { class: 'track' }, bars[i]), el('span', { style: 'color:#64748B;font-size:.9em' }, note)])));
+      await wait(300, me);
+      rows.forEach(([, v], i) => { bars[i].style.width = v + '%'; });
+      await wait(900, me); sfx('sad');
+      await wait(3600, me);
+      ending();
+    }
+
+    function ending() {
+      hush();
+      clock.textContent = '09:45'; clock.classList.remove('late');
+      setTimeout(() => sfx('ding'), 200);
+      say('boss', 'Great session. Let\'s circle back next week.');
+      const again = el('button', { type: 'button', class: 'btn', style: 'background:#FCD34D;color:#111' }, '↻ Watch it again');
+      const mine = el('a', { href: '#demo', class: 'btn btn-primary' }, 'Make a film about MY manager →');
+      again.onclick = () => start();
+      mine.onclick = () => dlg.close();
+      show(card('d45-end',
+        el('h3', {}, 'AI writes it in 6 seconds.'),
+        el('h3', { style: 'color:#FCD34D' }, 'Someone still has to understand it.'),
+        el('p', {}, 'That someone was not in the meeting. This 45-min demo could have been an email. The email was written by AI. Nobody read it.'),
+        el('p', { style: 'font-size:.85em;color:#94A3B8' }, 'P.S. AI is not the villain here. Not reading is.'),
+        again, mine));
+      elapsed = TOTAL; paused = false; tick();
+      playBtn.disabled = true;
+    }
+
+    function start() {
+      const me = ++token;
+      hush(); if (ac && ac.state === 'suspended') ac.resume();
+      paused = false; elapsed = 0; who = null; playBtn.disabled = false;
+      playBtn.innerHTML = '&#10074;&#10074;'; playBtn.setAttribute('aria-label', 'Pause');
+      tick();
+      film(me).catch(() => {});
+    }
+    open.addEventListener('click', (e) => {
+      e.preventDefault();
+      dlg.showModal();
+      if (voiceOn && 'speechSynthesis' in window) { hush(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); }  // unlock audio on this click (iOS)
+      if (voiceOn) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (err) { /* fine */ } }
+      clearInterval(ticker); ticker = setInterval(tick, 250);
+      start();
+    });
+    function stop() { token++; clearInterval(ticker); bubble.classList.remove('on'); hush(); }
+    $('d45-close').onclick = () => dlg.close();
+    dlg.addEventListener('close', stop);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    $('d45-skip').onclick = () => { token++; ending(); };
+    playBtn.onclick = () => {
+      paused = !paused;
+      playBtn.innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+      playBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+      if ('speechSynthesis' in window) { if (paused) speechSynthesis.pause(); else speechSynthesis.resume(); }
+      if (ac) { if (paused) ac.suspend(); else ac.resume(); }
+    };
+    const soundBtn = $('d45-sound');
+    if (!voiceOn) soundBtn.hidden = true;
+    soundBtn.onclick = () => {
+      voiceOn = !voiceOn;
+      soundBtn.innerHTML = voiceOn ? '&#128266;' : '&#128263;';
+      soundBtn.setAttribute('aria-pressed', String(voiceOn));
+      soundBtn.setAttribute('aria-label', voiceOn ? 'Sound on' : 'Sound off');
+      if (!voiceOn) hush();
+    };
+  })();
+
+  // ---- contact for takedown requests (published by the server) ---------------------------
+  (() => {
+    const m = document.querySelector('meta[name="rym-contact"]');
+    if (!m || !m.content) return;
+    const a = el('a', { href: 'mailto:' + m.content }, m.content);
+    $('contact-line').append(el('br'), 'Something here about you or your company? Contact ', a, ' to request a review.');
+  })();
+
+  // ---- sharing ------------------------------------------------------------------------
+  function track(filmId, kind) {
+    if (!filmId) return Promise.resolve(null);
+    return fetch(API + `/api/films/${filmId}/${kind}`, { method: 'POST' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+
+  function voteButton(filmId, votes, voted) {
+    const label = (n, v) => (v ? `😂 You said it's your manager · ${n}` : `😂 This is my manager · ${n}`);
+    const b = el('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!voted),
+      style: 'background:#FDE68A;color:#111;margin:4px' }, label(votes || 0, voted));
+    b.disabled = !!voted;
+    b.onclick = async () => {
+      b.disabled = true;
+      const r = await track(filmId, 'vote');
+      if (r) b.textContent = label(r.votes, true); else b.disabled = false;
+    };
+    return b;
+  }
+
+  function shareBar(url, question, filmId, mine = false) {
+    const text = `I asked my manager: "${question.length > 90 ? question.slice(0, 87) + '…' : question}" Watch what happened next:`;  // no emoji: WhatsApp Web's wa.me redirect turns it into a broken character
+    const enc = encodeURIComponent;
+    const link = (label, href) => { const a = el('a', { href, target: '_blank', rel: 'noopener', class: 'btn btn-ghost', style: 'margin:4px;padding:10px 16px' }, label); a.addEventListener('click', () => track(filmId, 'share')); return a; };
+    const input = el('input', { value: url, readonly: 'readonly', 'aria-label': 'Film link', style: 'flex:1 1 260px;min-width:0;font:inherit;font-size:15px;padding:11px 14px;border-radius:10px;border:1px solid #374151;background:#07090F;color:#F8FAFC' });
+    const copy = el('button', { type: 'button', class: 'btn', style: 'background:var(--amber);color:var(--ink);padding:11px 18px' }, 'Copy link');
+    copy.onclick = async () => { track(filmId, 'share'); try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; } catch { input.select(); } };
+    const row = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px' }, input, copy);
+    const nets = el('div', { style: 'margin-top:8px;text-align:center' },
+      link('LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`),
+      link('X', `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`),
+      link('WhatsApp', `https://wa.me/?text=${enc(text + ' ' + url)}`));
+    if (navigator.share) {
+      const native = el('button', { type: 'button', class: 'btn btn-ghost', style: 'margin:4px;padding:10px 16px' }, 'More…');
+      native.onclick = () => navigator.share({ title: 'ManagerGPT: The Movie', text, url }).then(() => track(filmId, 'share')).catch(() => {});
+      nets.append(native);
+    }
+    return el('div', { style: 'margin-top:16px;background:#111827;border:1px solid #1F2937;border-radius:14px;padding:16px;color:#E2E8F0' },
+      el('div', { style: 'font-weight:700' }, mine ? 'Your film is live' : 'Pass it on'),
+      el('div', { style: 'font-size:13px;color:#94A3B8' }, 'Anyone with the link can watch it. Films with enough 😂 votes stay forever, in the Hall of Fame.'), row, nets);
+  }
+
+  // The public film as a readable script: every text that will be published, nothing else.
+  function publicationLines(publication) {
+    const out = [];
+    const add = (kind, text) => { if (text != null && String(text).trim()) out.push([kind, String(text)]); };
+    const texts = value => typeof value === 'string' ? [value]
+      : Array.isArray(value) ? value.flatMap(texts)
+      : value && typeof value === 'object' ? Object.values(value).flatMap(texts) : [];
+    const docLabels = {incident_postmortem:'Incident post-mortem',executive_email:'Executive email',hr_announcement:'HR announcement',change_request:'Change request',risk_acceptance:'Risk acceptance',audit_finding:'Audit finding',promotion_announcement:'Promotion announcement',linkedin_story:'LinkedIn success story',lessons_learned:'Lessons learned',performance_plan:'Performance improvement plan'};
+    add('label', 'Question');
+    add('question', publication.question);
+    (publication.scenes || []).forEach((scene, i) => {
+      add('scene', `SCENE ${i + 1}` + (scene.set ? ` · ${String(scene.set).replace(/_/g, ' ')}` : ''));
+      for (const line of scene.lines || []) {
+        add('line', `${short(line.speaker || '').toUpperCase()}${line.action ? ` (${line.action})` : ''}: ${line.text || ''}`);
+      }
+      if (scene.slide) add('extra', 'Slide: ' + texts(scene.slide).join(' · '));
+      if (scene.minutes) {
+        const m = scene.minutes;
+        add('extra', 'Minutes: ' + [m.title, ...(Array.isArray(m.decisions) ? m.decisions : texts(m.decisions))].filter(Boolean).join(' · '));
+      }
+      if (scene.visual) add('extra', 'On screen: ' + texts(scene.visual).join(' · '));
+      if (scene.postmortem) {
+        const d = scene.postmortem;
+        add('doc', [docLabels[d.type] || 'Document', d.title, d.issuer].filter(Boolean).join(' · '));
+        if (Array.isArray(d.sections)) d.sections.forEach(sec => add('extra', `${sec.label}: ${sec.text}`));
+        else texts({root_cause: d.root_cause, impact: d.impact, lessons: d.lessons_learned}).forEach(t => add('extra', t));
+      }
+      if (scene.ending) add('extra', 'Ending: ' + texts(scene.ending).join(' · '));
+    });
+    return out;
+  }
+
+  function confirmPublication(publication) {
+    const lines = publicationLines(publication);
+    if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) {
+      return Promise.resolve(window.confirm('Read the film before publishing. Automatic privacy screening is imperfect.\n\n' + lines.map(l => l[1]).join('\n')));
+    }
+    return new Promise(resolve => {
+      const dialog = document.createElement('dialog');
+      dialog.style.cssText = 'max-width:min(760px,95vw);max-height:90vh;overflow:auto;background:#111827;color:#F8FAFC;border:1px solid #F59E0B;border-radius:14px;padding:22px';
+      const title = el('h2', {style:'margin-top:0'}, 'Publish this film?');
+      const warning = el('p', {style:'color:#CBD5E1'}, 'Anyone with the link will see exactly this. Skim it once: no real names, companies or anything confidential.');
+      const styles = {
+        label: 'font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8',
+        question: 'font-size:16px;margin:2px 0 6px;color:#FCD34D',
+        scene: 'font-weight:700;margin:16px 0 6px;color:#F8FAFC',
+        line: 'margin:0 0 6px',
+        doc: 'font-weight:700;margin:10px 0 4px;color:#FCD34D',
+        extra: 'margin:0 0 6px;color:#CBD5E1;font-style:italic'};
+      const content = el('div', {style:"font-family:'Courier Prime','Courier New',monospace;font-size:14px;line-height:1.5;background:#0B1020;padding:16px;border-radius:8px;overflow-wrap:anywhere"},
+        ...lines.map(([kind, text]) => el('div', {style: styles[kind]}, text)));
+      const cancel = el('button', {type:'button',class:'btn btn-ghost',style:'margin:6px'}, 'Keep private');
+      const confirm = el('button', {type:'button',class:'btn',style:'margin:6px'}, 'Publish');
+      let decided = false;
+      const finish = value => { if (decided) return; decided = true; dialog.close(); dialog.remove(); resolve(value); };
+      cancel.onclick = () => finish(false);
+      confirm.onclick = () => finish(true);
+      dialog.addEventListener('cancel', e => { e.preventDefault(); finish(false); });
+      dialog.append(title, warning, content, el('div', {style:'margin-top:12px;text-align:right'}, cancel, confirm));
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  }
+
+  function afterCard(question, post, toShare, shared, film, privateNote = null) {
+    const box = $('after');
+    const parts = [];
+    if (post) {
+      const labels = {incident_postmortem:'Incident post-mortem',executive_email:'Executive email',hr_announcement:'HR announcement',change_request:'Change request',risk_acceptance:'Risk acceptance',audit_finding:'Audit finding',promotion_announcement:'Promotion announcement',linkedin_story:'LinkedIn success story',lessons_learned:'Lessons learned',performance_plan:'Performance improvement plan'};
+      const contents = Array.isArray(post.sections) ? post.sections.map(section => el('p', {style:'margin:0 0 10px'}, el('strong', {}, section.label + ': '), section.text)) : [
+        el('p', {}, el('strong', {}, 'Root cause: '), post.root_cause || ''),
+        el('p', {}, el('strong', {}, 'Impact: '), post.impact || ''),
+        el('ul', {}, ...(post.lessons_learned || []).map(l => el('li', {}, l)))];
+      parts.push(el('div', {style:'background:#F8FAFC;color:#111;border:1px solid #CBD5E1;border-radius:14px;padding:20px'},
+        el('div', {style:'font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.06em'}, labels[post.type] || 'Incident post-mortem'),
+        el('div', {style:'font-weight:700;font-size:18px;margin:4px 0 10px'}, post.title),
+        ...(post.issuer ? [el('p', {style:'color:#475569;font-size:13px'}, post.issuer)] : []), ...contents));
+    }
+    const buttons = el('div', { style: 'text-align:center;margin-top:14px' });
+    const slot = el('div');
+    if (toShare) {
+      const share = el('button', { type: 'button', class: 'btn', style: 'background:var(--amber);color:var(--ink);margin:4px' }, 'Share this film');
+      share.onclick = async () => {
+        share.disabled = true; share.textContent = 'Premiering…';
+        try {
+          const previewResponse = await fetch(API + '/api/films/preview', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(toShare)});
+          const preview = await previewResponse.json().catch(() => ({}));
+          if (!previewResponse.ok) throw new Error(preview.error || 'This film cannot be published.');
+          if (!await confirmPublication(preview.publication)) { share.disabled = false; share.textContent = 'Share this film'; return; }
+          const r = await fetch(API + '/api/films', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({...toShare, preview_token: preview.preview_token, confirm_publication: true}) });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(data.error || 'The premiere was cancelled.');
+          slot.replaceChildren(shareBar(data.url, question, data.id, true));
+          share.replaceWith(voteButton(data.id, 0, false));
+        } catch (err) {
+          share.disabled = false; share.textContent = 'Share this film';
+          slot.replaceChildren(el('div', { style: 'color:#FCA5A5;text-align:center;margin-top:8px' }, err.message));
+        }
+      };
+      buttons.append(share);
+    }
+    if (privateNote) {
+      slot.replaceChildren(el('div', { style: 'color:#CBD5E1;text-align:center;margin-top:8px;font-size:14px' },
+        `This one stays between us: ${privateNote}. You can watch it, but it can't be published.`));
+    }
+    const again = el('button', { type: 'button', class: 'btn btn-ghost', style: 'margin:4px' }, shared ? 'Make your own' : 'Roll again');
+    again.onclick = () => { pendingGeneration = null; qInput.focus(); $('film-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    buttons.append(again);
+    if (shared) {
+      buttons.prepend(voteButton(shared, film && film.votes, film && film.voted));
+      slot.replaceChildren(shareBar(`${location.origin}/film/${shared}`, question, shared));
+      const report = el('button', { type: 'button', class: 'btn btn-ghost', style: 'margin:4px;font-size:13px;padding:10px 14px' }, 'Report this film');
+      report.onclick = async () => {
+        const reason = window.prompt('Report reason: privacy, harassment, copyright, illegal, other', 'other');
+        if (reason === null) return;
+        if (!['privacy','harassment','copyright','illegal','other'].includes(reason)) { window.alert('Please select a listed reason.'); return; }
+        const details = window.prompt('Optional details. Do not include unnecessary personal information.', '');
+        if (details === null) return;
+        report.disabled = true;
+        try { const r = await fetch(API + `/api/films/${shared}/report`, { method: 'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({reason,details:details.slice(0,1000)}) }); if (!r.ok) throw Error(); report.textContent = 'Reported. Thank you.'; } catch { report.disabled=false; report.textContent='Report failed — retry'; }
+      };
+      buttons.append(report);
+    }
+    box.replaceChildren(...parts, buttons, slot);
+    box.style.display = 'block';
+  }
+
+  // ---- opened from a shared link: /film/<id> ---------------------------------------------
+  const sharedMatch = location.pathname.match(/^\/film\/([A-Za-z0-9_-]{6,16})\/?$/);
+  if (sharedMatch) {
+    const id = sharedMatch[1];
+    fetch(API + `/api/films/${id}`).then(async (r) => {
+      const film = await r.json().catch(() => ({}));
+      const intro = $('shared-intro');
+      intro.style.display = 'block';
+      if (!r.ok) { intro.replaceChildren(el('p', { style: 'margin:0' }, film.error || 'This film has left the building.')); return; }
+      mergePeople(film.people);
+      $('shared-question').textContent = `“${film.question}”`;
+      $('shared-stats').textContent = `😂 ${film.votes || 0} · ${film.views || 0} views${film.hall_of_fame ? ' · Hall of Fame' : ''}`;
+      $('play-shared').onclick = () => {
+        intro.style.display = 'none';
+        track(id, 'view');
+        playFilm(film.question, (n) => Promise.resolve(film.scenes[n - 1]), { shared: id, film });
+      };
+      $('demo').scrollIntoView({ block: 'start' });
+    });
+  }
+
+})();
+</script>
+</body>
+</html>

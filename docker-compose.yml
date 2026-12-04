@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    ports:
+      - "127.0.0.1:${RYM_PORT:-8010}:8000"   # put a reverse proxy (Caddy/Nginx/Traefik) in front
+    restart: unless-stopped
+    read_only: true
+    volumes:
+      - rym-data:/data          # shared films (SQLite)
+    tmpfs:
+      - /tmp
+      - /home/rym   # gunicorn 27 writes ~/.gunicorn for its control server
+    networks:
+      - default
+      - litellm
+
+networks:
+  # The Docker network your LiteLLM proxy container is on
+  # (docker inspect <litellm-container> shows it). Then use
+  # LITELLM_BASE_URL=http://<litellm-container-name>:4000
+  litellm:
+    external: true
+    name: ${LITELLM_NETWORK:-litellm}
+
+volumes:
+  rym-data:

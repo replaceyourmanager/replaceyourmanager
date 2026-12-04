@@ -1,0 +1,1 @@
+"""ReplaceYourManager.com: ManagerGPT API."""
